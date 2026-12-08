@@ -16,9 +16,10 @@ import json
 import urllib.request
 import urllib.error
 from datetime import datetime, timedelta, timezone
-from migrer_config import SUPABASE_URL, SUPABASE_SERVICE_KEY
+from chemins import DOSSIER_SAUVEGARDES, charger_config
 
-DOSSIER_SAUVEGARDES = "sauvegardes"
+SUPABASE_URL, SUPABASE_SERVICE_KEY = charger_config()
+
 TAILLE_PAQUET = 200
 
 # Ordre d'insertion : les parents d'abord, les enfants ensuite
@@ -134,7 +135,7 @@ def main():
 
     if not os.path.isdir(DOSSIER_SAUVEGARDES):
         print(f"Le dossier '{DOSSIER_SAUVEGARDES}' n'existe pas.")
-        print("Lance d'abord 'python sauvegarde.py' pour en créer un.")
+        print("Lance d'abord 'python scripts/sauvegarde.py' pour en créer un.")
         return
 
     fichiers = sorted([f for f in os.listdir(DOSSIER_SAUVEGARDES) if f.endswith(".json")])
@@ -185,7 +186,7 @@ def main():
 
     print("\n⚠️  ATTENTION : cela va EFFACER les données actuelles de Supabase")
     print("et les remplacer par cette sauvegarde.")
-    print("Conseil : lance 'python sauvegarde.py' juste avant, pour pouvoir revenir en arrière.")
+    print("Conseil : lance 'python scripts/sauvegarde.py' juste avant, pour pouvoir revenir en arrière.")
     rep = input("Confirmer la restauration ? (tape 'oui' en toutes lettres) : ").strip().lower()
     if rep != "oui":
         print("Annulé.")
@@ -201,7 +202,7 @@ def main():
         code, corps = vider_table(table)
         if not (200 <= code < 300):
             print(f"  ERREUR ({code}) : {corps[:300]}")
-            print("  Rien n'a encore été réinséré. Relance 'restaurer.py' après correction.")
+            print("  Rien n'a encore été réinséré. Relance 'python scripts/restaurer.py' après correction.")
             return
         print(f"  OK ({code})")
 
@@ -221,7 +222,7 @@ def main():
         if not (200 <= code < 300):
             print(f"  ERREUR ({code}) : {corps[:300]}")
             print("  La restauration s'est arrêtée à cette table.")
-            print("  Corrige le problème puis relance 'restaurer.py' avec le même fichier.")
+            print("  Corrige le problème puis relance 'python scripts/restaurer.py' avec le même fichier.")
             return
         print(f"  OK ({code})")
 

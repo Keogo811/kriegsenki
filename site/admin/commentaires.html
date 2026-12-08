@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="manifest" href="../manifest.webmanifest">
     <meta name="theme-color" content="#1c1624">
-    <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+    <link rel="icon" href="../assets/icones/icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="../assets/icones/apple-touch-icon.png">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Krieg Senki">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <title>Modération — Krieg Senki</title>
-    <link href="data/admin.css" rel="stylesheet">
+    <link href="../assets/css/admin.css" rel="stylesheet">
     <style>
         :root {
             --bg: #17131d; --card-bg: #1c1624; --card-hover: #241d2e;
@@ -102,7 +102,7 @@
         
         .vide { text-align: center; color: var(--text-soft); font-style: italic; padding: 40px; }
     </style>
-    <link href="data/theme.css" rel="stylesheet">
+    <link href="../assets/css/theme.css" rel="stylesheet">
 </head>
 <body>
 
@@ -110,7 +110,7 @@
     <div class="header-titre">Modération</div>
     <div class="header-actions">
         <span class="header-user" id="header-user"></span>
-        <a href="dashboard.html" class="btn small">Retour au dashboard</a>
+        <a href="tableau-de-bord.html" class="btn small">Retour au dashboard</a>
         <button class="btn small" id="logout-btn">Déconnexion</button>
     </div>
 </header>
@@ -129,9 +129,9 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="data/config.js"></script>
-<script src="data/api.js"></script>
-<script src="data/admin.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/admin.js"></script>
 <script>
     const listeEl = document.getElementById("liste");
     const headerUser = document.getElementById("header-user");
@@ -141,7 +141,7 @@
     async function verifierAuth() {
         const { data } = await sb.auth.getSession();
         if (!data || !data.session || !data.session.user) {
-            window.location.replace("admin.html");
+            window.location.replace("connexion.html");
             return null;
         }
         return data.session.user;
@@ -313,7 +313,7 @@
 
     document.getElementById("logout-btn").addEventListener("click", async () => {
         await sb.auth.signOut();
-        window.location.replace("admin.html");
+        window.location.replace("connexion.html");
     });
 
     (async function init() {

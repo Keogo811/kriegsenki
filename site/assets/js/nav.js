@@ -6,7 +6,9 @@
     if (document.getElementById('nav-public')) return;
 
     const HAUTEUR = 54;
-    const path = window.location.pathname.split('/').pop() || 'index.html';
+    // Nom de la page, avec ou sans ".html" (Cloudflare peut retirer l'extension de l'adresse)
+    const nomPage = window.location.pathname.split('/').pop() || 'index';
+    const path = nomPage.replace(/\.html$/, '') + '.html';
 
     const liens = [
         { href: 'index.html', label: 'Accueil' },
@@ -255,13 +257,13 @@
             const majLien = function () {
                 const id = window.location.hash.slice(1);
                 let texte = 'Écrire';
-                lien.href = 'dashboard.html';
+                lien.href = 'admin/tableau-de-bord.html';
                 if (path === 'acte.html' && id) {
                     texte = 'Modifier';
-                    lien.href = 'editer-acte.html#' + id;
+                    lien.href = 'admin/ecrire.html#' + id;
                 } else if (path === 'arc.html' && id) {
                     texte = 'Modifier';
-                    lien.href = 'editer-arc.html#' + id;
+                    lien.href = 'admin/modifier-arc.html#' + id;
                 }
                 lien.innerHTML = '<span aria-hidden="true">✎</span><span class="nav-auteur-texte"> ' + texte + '</span>';
                 lien.setAttribute('aria-label', texte + ' (éditeur)');

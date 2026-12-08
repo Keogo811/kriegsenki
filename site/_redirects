@@ -1,0 +1,15 @@
+# Anciennes adresses de l'espace auteur → nouvelles (dossier admin/)
+# Le #identifiant à la fin de l'adresse est conservé par le navigateur.
+/admin.html          /admin/connexion.html        301
+/admin               /admin/connexion.html        302
+/admin/              /admin/connexion.html        302
+/dashboard.html      /admin/tableau-de-bord.html  301
+/editer-acte.html    /admin/ecrire.html           301
+/editer-arc.html     /admin/modifier-arc.html     301
+/editer-fiche.html   /admin/fiche.html            301
+/moderation.html     /admin/commentaires.html     301
+/exporter.html       /admin/export.html           301
+/carnet.html         /admin/carnet.html           301
+/bible.html          /admin/bible.html            301
+/recherche.html      /admin/recherche.html        301
+/corbeille.html      /admin/corbeille.html        301

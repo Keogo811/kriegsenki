@@ -54,27 +54,27 @@ Le site est entièrement gratuit, sans framework, sans build, et repose sur des 
 
 ### Accueil
 
-![Accueil](screenshots/01-accueil.png)
+![Accueil](docs/captures/01-accueil.png)
 
 ### Page d'arc
 
-![Arc](screenshots/02-arc.png)
+![Arc](docs/captures/02-arc.png)
 
 ### Page de lecture d'un acte
 
-![Acte](screenshots/03-acte.png)
+![Acte](docs/captures/03-acte.png)
 
 ### Vue Univers — arbre des arcs
 
-![Univers](screenshots/04-univers.png)
+![Univers](docs/captures/04-univers.png)
 
 ### Tableau de bord admin
 
-![Admin](screenshots/05-admin.png)
+![Admin](docs/captures/05-admin.png)
 
 ### Ecriture Admin
 
-![Ecriture](screenshots/06-ecriture.png)
+![Ecriture](docs/captures/06-ecriture.png)
 
 ---
 
@@ -95,37 +95,48 @@ Aucun framework, aucune dépendance payante, aucun compte à créer pour les vis
 
 ## ✦ Structure du projet
 
+```
 kriegsenki/
-├── index.html # Accueil public
-├── arc.html # Page d'un arc
-├── acte.html # Page de lecture d'un acte
-├── univers.html # Vue Univers (arbre + filtres)
-├── admin.html # Connexion admin
-├── dashboard.html # Tableau de bord admin
-├── editer-arc.html # Édition d'un arc
-├── editer-acte.html # Édition d'un acte (éditeur Quill, historique, bible, concentration)
-├── moderation.html # Modération des commentaires
-├── carnet.html # Carnet de notes privé
-├── bible.html # Bible de l'univers (liste des fiches)
-├── editer-fiche.html # Édition d'une fiche de la bible
-├── recherche.html # Recherche dans tout le texte
-├── corbeille.html # Actes supprimés, restaurables
-├── exporter.html # Export EPUB / PDF / .txt
+├── site/                      # Tout ce qui est mis en ligne (et seulement ça)
+│   ├── index.html             # Accueil public
+│   ├── arc.html               # Page d'un arc
+│   ├── acte.html              # Lecture d'un acte
+│   ├── univers.html           # Vue Univers (arbre + filtres)
+│   ├── manifest.webmanifest   # Installation sur l'écran d'accueil
+│   ├── _redirects             # Anciennes adresses → nouvelles
+│   │
+│   ├── admin/                 # Espace auteur (connexion obligatoire)
+│   │   ├── connexion.html
+│   │   ├── tableau-de-bord.html
+│   │   ├── ecrire.html        # Éditeur d'acte
+│   │   ├── modifier-arc.html
+│   │   ├── carnet.html
+│   │   ├── bible.html
+│   │   ├── fiche.html         # Une fiche de la bible
+│   │   ├── recherche.html
+│   │   ├── corbeille.html
+│   │   ├── export.html        # EPUB, PDF, .txt
+│   │   └── commentaires.html  # Modération
+│   │
+│   └── assets/
+│       ├── js/                # config.js, api.js, nav.js, admin.js
+│       ├── css/               # admin.css, theme.css
+│       └── icones/
 │
-├── data/
-│ ├── config.js # URL et clé publique Supabase
-│ ├── api.js # Fonctions d'accès aux données
-│ ├── nav.js # Menu de navigation public
-│ ├── admin.js # Outils communs des pages admin
-│ └── admin.css # Styles communs des pages admin
+├── scripts/                   # Outils Python, lancés sur ton ordinateur
+│   ├── importer.py            # .txt → Supabase
+│   ├── analyser.py            # Diagnostic avant import
+│   ├── sauvegarde.py          # Supabase → JSON
+│   ├── restaurer.py           # JSON → Supabase
+│   └── chemins.py             # Où sont imports/, sauvegardes/ et la config
 │
-├── supabase/ # Historique SQL (tables, règles RLS, déclencheurs)
-│
-├── importer.py # Import de .txt vers Supabase
-├── sauvegarde.py # Export de toute la base en JSON
-├── restaurer.py # Réinjecte une sauvegarde JSON
-├── analyser.py # Outil de diagnostic d'import
+├── supabase/                  # Historique SQL (tables, règles RLS, déclencheurs)
+├── docs/                      # Captures d'écran, idées
+├── wrangler.jsonc             # Déploiement Cloudflare : publie seulement site/
 └── README.md
+```
+
+Dossiers **locaux, jamais sur Git** (à la racine) : `imports/` (fichiers .txt à importer), `sauvegardes/` (fichiers JSON) et `migrer_config.py` (clé secrète Supabase).
 
 ---
 
@@ -136,9 +147,17 @@ Pour lancer le site sur ton propre ordinateur :
 1. Clone ce dépôt
 2. Ouvre le dossier dans VS Code
 3. Installe l'extension **Live Server**
-4. Clic droit sur `index.html` → **Open with Live Server**
+4. Clic droit sur `site/index.html` → **Open with Live Server**
 
-L'accès admin nécessite un compte Supabase avec les droits correspondants (voir les règles RLS dans le projet Supabase).
+L'espace auteur est dans `site/admin/connexion.html`.
+
+Les scripts se lancent depuis la racine du projet :
+
+```
+python scripts/importer.py
+python scripts/sauvegarde.py
+python scripts/restaurer.py
+```
 
 ---
 

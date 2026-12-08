@@ -1,0 +1,23 @@
+{
+  "name": "Krieg Senki",
+  "short_name": "Krieg Senki",
+  "description": "Écrire et organiser l'univers de Krieg Senki.",
+  "lang": "fr",
+  "start_url": "admin/tableau-de-bord.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#17131d",
+  "theme_color": "#1c1624",
+  "icons": [
+    { "src": "assets/icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icones/icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Reprendre l'écriture", "url": "admin/tableau-de-bord.html" },
+    { "name": "Carnet", "url": "admin/carnet.html" },
+    { "name": "Bible", "url": "admin/bible.html" },
+    { "name": "Recherche", "url": "admin/recherche.html" }
+  ]
+}

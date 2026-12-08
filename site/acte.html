@@ -5,19 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#1c1624">
-    <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+    <link rel="icon" href="assets/icones/icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/icones/apple-touch-icon.png">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Krieg Senki">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <title>Arc — Krieg Senki</title>
+    <title>Acte — Krieg Senki</title>
     <style>
         :root {
             --bg: #17131d;
             --bg-soft: #1e1826;
             --void: #0d0a12;
             --card-bg: #1c1624;
+            --card-hover: #241d2e;
             --text: #cdc2b8;
             --text-soft: #8a8088;
             --heading: #c8bcb4;
@@ -101,7 +102,7 @@
         .vine svg { width: 100%; height: 100%; }
 
         main {
-            max-width: 820px;
+            max-width: 720px;
             margin: 0 auto;
             padding: 40px 30px 110px;
             position: relative;
@@ -124,140 +125,400 @@
             border-bottom-color: var(--red-bright);
         }
 
-        h1 {
-            font-family: Georgia, serif;
-            font-size: 32px;
-            font-weight: normal;
-            letter-spacing: 2px;
-            color: var(--heading);
-            margin: 0 0 12px;
-            text-shadow:
-                0 0 18px rgba(200, 200, 220, 0.55),
-                0 0 40px rgba(176, 24, 40, 0.28);
-        }
-
-        .arc-meta {
+        .acte-contexte {
             font-size: 13px;
             letter-spacing: 2px;
             text-transform: uppercase;
             color: var(--text-soft);
-            margin-bottom: 24px;
+            margin-bottom: 12px;
         }
-        .arc-meta .status.publie { color: var(--alice); }
-        .arc-meta .status.redaction { color: #a888a6; }
-        .arc-meta .status.brouillon { color: var(--text-soft); }
+
+        h1 {
+            font-family: Georgia, serif;
+            font-size: 30px;
+            font-weight: normal;
+            letter-spacing: 1px;
+            color: var(--heading);
+            margin: 0 0 30px;
+            text-shadow:
+                0 0 18px rgba(200, 200, 220, 0.5),
+                0 0 40px rgba(176, 24, 40, 0.22);
+        }
 
         .divider {
             width: 120px;
             height: 1px;
-            margin: 28px 0 40px;
+            margin: 0 0 40px;
             background: linear-gradient(to right, var(--silver-soft), transparent);
         }
 
-        .arc-description {
-            font-style: italic;
+        .texte p {
+            margin-bottom: 22px;
             color: var(--text);
-            margin-bottom: 40px;
-            font-size: 18px;
-            line-height: 1.7;
         }
 
-        .synopsis {
-            margin-top: 30px;
-            margin-bottom: 40px;
-            padding: 20px 24px;
-            background: rgba(168, 168, 184, 0.05);
-            border-left: 2px solid var(--mauve);
-            border-radius: 3px;
-        }
-
-        .synopsis p {
-            margin: 0 0 14px;
+        /* Styles pour le contenu HTML issu de l'éditeur Quill */
+        .texte-html p {
+            margin-bottom: 22px;
             color: var(--text);
-            font-size: 17px;
-            line-height: 1.75;
         }
 
-        .synopsis p:last-child {
-            margin-bottom: 0;
-        }
-
-        .synopsis-titre {
-            font-size: 12px;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            color: #a888a6;
-            margin-bottom: 14px;
-        }
-
-
-        .section-title {
-            font-size: 18px;
+        .texte-html h1,
+        .texte-html h2,
+        .texte-html h3 {
+            color: var(--heading);
+            font-family: Georgia, serif;
             font-weight: normal;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            color: var(--silver);
-            margin: 40px 0 22px;
+            letter-spacing: 1px;
+            margin: 1.4em 0 0.6em;
+        }
+        .texte-html h1 { font-size: 30px; }
+        .texte-html h2 { font-size: 24px; }
+        .texte-html h3 { font-size: 20px; }
+
+        .texte-html strong,
+        .texte-html b {
+            color: var(--silver-bright);
+            font-weight: bold;
         }
 
-        .actes {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 12px;
-            margin-bottom: 30px;
+        .texte-html em,
+        .texte-html i {
+            color: #a888a6;
+            font-style: italic;
         }
 
-        .acte-row {
+        .texte-html u {
+            text-decoration: underline;
+            text-decoration-color: var(--silver-soft);
+        }
+
+        .texte-html blockquote {
+            border-left: 3px solid var(--mauve);
+            padding-left: 20px;
+            margin: 22px 0;
+            color: var(--text-soft);
+            font-style: italic;
+        }
+
+        .texte-html ul,
+        .texte-html ol {
+            padding-left: 28px;
+            margin-bottom: 22px;
+        }
+
+        .texte-html li {
+            margin-bottom: 8px;
+        }
+
+        .texte-html a {
+            color: var(--alice);
+            text-decoration: underline;
+        }
+
+        .texte-html img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+
+        .texte .separateur {
+            text-align: center;
+            color: var(--silver-soft);
+            margin: 40px 0;
+            letter-spacing: 8px;
+            font-size: 16px;
+        }
+
+        .acte-nav {
             display: flex;
-            align-items: baseline;
+            justify-content: space-between;
             gap: 16px;
-            padding: 14px 20px;
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(168, 168, 184, 0.15);
+        }
+
+        .nav-link {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 16px 22px;
             background: var(--card-bg);
-            border: 1px solid rgba(168, 168, 184, 0.15);
-            border-left: 2px solid var(--silver-soft);
-            border-radius: 3px;
+            border: 1px solid rgba(168, 168, 184, 0.2);
+            border-radius: 4px;
             color: var(--text);
             text-decoration: none;
+            max-width: 48%;
             transition: background 0.25s ease, border-color 0.25s ease;
         }
 
-        .acte-row:hover {
+        .nav-link:hover {
             background: var(--card-hover);
-            border-left-color: var(--red-bright);
+            border-color: var(--red-bright);
         }
 
-        .acte-num {
-            font-family: Georgia, serif;
-            color: var(--silver);
-            font-size: 14px;
-            letter-spacing: 1px;
-            min-width: 40px;
+        .nav-link.next {
+            margin-left: auto;
+            text-align: right;
+            align-items: flex-end;
         }
 
-        .acte-titre {
-            font-size: 16px;
-            color: var(--heading);
-            flex: 1;
-        }
-
-        .acte-statut {
-            font-size: 11px;
+        .nav-label {
+            font-size: 12px;
             letter-spacing: 2px;
             text-transform: uppercase;
+            color: var(--silver);
         }
-        .acte-statut.publie { color: var(--alice); }
-        .acte-statut.redaction { color: #a888a6; }
-        .acte-statut.brouillon { color: var(--text-soft); }
 
-
-        .empty-note {
-            color: var(--text-soft);
+        .nav-titre {
             font-size: 15px;
+            color: var(--heading);
             font-style: italic;
-            border-left: 2px solid var(--silver-soft);
-            padding: 12px 18px;
-            background: rgba(168, 168, 184, 0.04);
+        }
+
+        @media (max-width: 800px) {
+            .acte-nav {
+                flex-direction: column;
+            }
+            .nav-link {
+                max-width: 100%;
+            }
+            .nav-link.next {
+                text-align: left;
+                align-items: flex-start;
+            }
+        }
+
+
+        .loading, .error {
+            color: var(--text-soft);
+            font-style: italic;
+        }
+
+        /* ---- Réglages de lecture ---- */
+        body.theme-sepia {
+            --bg: #f4ecd8; --bg-soft: #e8dcc8; --card-bg: #eaddca; --text: #433422;
+            --text-soft: #7a6b5d; --heading: #5a4532; --silver: #8c7a68;
+            --silver-soft: #b8a898; --border: rgba(67, 52, 34, 0.15);
+        }
+        body.theme-light {
+            --bg: #f8f9fa; --bg-soft: #e9ecef; --card-bg: #ffffff; --text: #212529;
+            --text-soft: #6c757d; --heading: #343a40; --silver: #adb5bd;
+            --silver-soft: #ced4da; --border: rgba(0, 0, 0, 0.1);
+        }
+        
+        /* En mode clair/sépia, on cache les éclats et on éclaircit les brisures */
+        body.theme-sepia .shards-bg, body.theme-light .shards-bg { display: none; }
+        body.theme-sepia .mirror-strip path[fill^="url"], body.theme-light .mirror-strip path[fill^="url"] { fill: transparent; }
+        body.theme-sepia .mirror-strip path[stroke="#e8e8f4"], body.theme-light .mirror-strip path[stroke="#e8e8f4"] { stroke: var(--border); }
+        body.theme-sepia .lycoris use, body.theme-light .lycoris use { opacity: 0.3; }
+        
+        body.font-small .texte p, body.font-small .texte-html p { font-size: 16px; }
+        body.font-normal .texte p, body.font-normal .texte-html p { font-size: 19px; }
+        body.font-large .texte p, body.font-large .texte-html p { font-size: 23px; line-height: 1.9; }
+
+        body.width-narrow main { max-width: 720px; }
+        body.width-wide main { max-width: 950px; }
+
+        /* Panneau flottant */
+        .reglages-wrap {
+            position: fixed;
+            bottom: 26px; left: 26px;
+            z-index: 100;
+            font-family: Georgia, serif;
+        }
+        .reglages-btn {
+            width: 50px; height: 50px;
+            border-radius: 50%;
+            background: rgba(30, 24, 38, 0.9);
+            border: 1px solid var(--silver-soft);
+            color: var(--silver);
+            font-size: 20px;
+            cursor: pointer;
+            transition: border-color 0.25s ease, color 0.25s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .reglages-btn:hover { border-color: var(--red-bright); color: #e05a6a; }
+        
+        .reglages-panel {
+            position: absolute;
+            bottom: 60px; left: 0;
+            width: 240px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .reglages-panel.visible { display: flex; }
+        
+        .reglage-ligne {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: var(--text);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .reglage-options { display: flex; gap: 4px; }
+        .reglage-opt {
+            padding: 4px 8px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
             border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+        .reglage-opt:hover { border-color: var(--silver-soft); }
+        .reglage-opt.actif { border-color: var(--red-bright); color: #e05a6a; }
+
+        @media (max-width: 800px) {
+            .reglages-wrap { bottom: 18px; left: 18px; }
+            .reglages-btn { width: 46px; height: 46px; }
+        }
+
+        /* ---- Commentaires (version forcée) ---- */
+        .commentaires-section {
+            margin-top: 50px;
+            margin-bottom: 60px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(168, 168, 184, 0.15);
+            width: 100%;
+        }
+        .commentaires-titre {
+            font-size: 18px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--silver);
+            margin-bottom: 24px;
+        }
+        .commentaire-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--silver-soft);
+            border-radius: 4px;
+            padding: 16px 20px;
+            margin-bottom: 16px;
+        }
+        .commentaire-meta {
+            font-size: 12px;
+            color: var(--text-soft);
+            margin-bottom: 8px;
+            font-style: italic;
+        }
+        .commentaire-contenu {
+            font-size: 16px;
+            color: var(--text);
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+        .reponse-admin {
+            margin-top: 14px;
+            padding: 12px 16px;
+            background: rgba(140, 26, 40, 0.1);
+            border-left: 2px solid var(--red);
+            border-radius: 3px;
+        }
+        .reponse-admin .label {
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #e05a6a;
+            margin-bottom: 4px;
+            display: block;
+        }
+        .reponse-admin .texte {
+            font-size: 15px;
+            color: var(--heading);
+            white-space: pre-line;
+        }
+        .commentaire-form {
+            margin-top: 30px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 20px;
+            width: 100%;
+            display: block;
+            box-sizing: border-box;
+        }
+        .commentaire-form label {
+            display: block;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--silver);
+            margin-bottom: 10px;
+        }
+        .commentaire-form textarea {
+            display: block;
+            width: 100% !important;
+            min-height: 100px;
+            padding: 14px;
+            background: var(--bg) !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 4px;
+            color: var(--text) !important;
+            font-family: Georgia, serif;
+            font-size: 15px;
+            line-height: 1.6;
+            resize: vertical;
+            margin-bottom: 14px;
+            box-sizing: border-box;
+        }
+        .commentaire-form textarea:focus {
+            outline: none;
+            border-color: var(--red) !important;
+        }
+        .commentaire-form button {
+            display: inline-block;
+            padding: 10px 24px;
+            background: var(--card-bg) !important;
+            border: 1px solid var(--silver-soft) !important;
+            border-radius: 4px;
+            color: var(--heading) !important;
+            font-family: Georgia, serif;
+            font-size: 13px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .commentaire-form button:hover {
+            background: var(--card-hover) !important;
+            border-color: var(--red-bright) !important;
+            color: #e05a6a !important;
+        }
+        .message-commentaire {
+            display: none;
+            margin-top: 14px;
+            padding: 10px 14px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .message-commentaire.visible { display: block; }
+        .message-commentaire.success {
+            background: rgba(160, 184, 208, 0.1);
+            border-left: 3px solid var(--alice);
+            color: var(--alice);
+        }
+        .message-commentaire.error {
+            background: rgba(140, 26, 40, 0.15);
+            border-left: 3px solid var(--red-bright);
+            color: #e0a8a8;
+        }
+        .aucun-commentaire {
+            color: var(--text-soft);
+            font-style: italic;
+            font-size: 15px;
         }
 
         #backToTop {
@@ -281,7 +542,7 @@
 
         @media (max-width: 800px) {
             body { font-size: 17px; line-height: 1.85; }
-            h1 { font-size: 26px; }
+            h1 { font-size: 24px; }
             main { padding: 30px 20px 90px; }
             .mirror-strip { height: 80px; }
             .lycoris { width: 80px; height: 80px; }
@@ -290,14 +551,15 @@
             #backToTop { width: 46px; height: 46px; bottom: 18px; right: 18px; }
         }
     </style>
-    <link href="data/theme.css" rel="stylesheet">
+    <link href="assets/css/theme.css" rel="stylesheet">
 </head>
 <body>
 
-<!-- Éclats qui tombent -->
+
+<!-- Éclats qui tombent (version légère) -->
 <div class="shards-bg" id="shards-bg" aria-hidden="true"></div>
 
-<!-- DÉFINITIONS RÉUTILISABLES -->
+<!-- DÉFINITIONS -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
         <g id="lycoris-real">
@@ -502,43 +764,16 @@
 
 <!-- CONTENU -->
 <main>
-    <a class="back-link" href="index.html">← Retour aux arcs</a>
-
-    <h1 id="arc-titre">Chargement…</h1>
-    <p class="arc-meta" id="arc-statut"></p>
-
+    <a class="back-link" href="index.html" id="back-link">← Retour</a>
+    <p class="acte-contexte" id="acte-contexte">Chargement…</p>
+    <h1 id="acte-titre">Chargement…</h1>
     <div class="divider"></div>
-
-    <p class="arc-description" id="arc-description"></p>
-
-    <div class="synopsis" id="arc-synopsis"></div>
-
-    <h2 class="section-title">Actes</h2>
-    <div class="actes" id="actes-container"></div>
-
-    <section class="commentaires-section" id="commentaires-section" style="margin-top:50px; padding-top:30px; border-top:1px solid rgba(168,168,184,0.2);">
-        <style>
-            .commentaires-titre { font-size: 16px; letter-spacing: 2px; text-transform: uppercase; color: #a8a8b8; margin-bottom: 20px; font-family: Georgia, serif; }
-            .aucun-commentaire { color: #8a8088; font-style: italic; font-size: 15px; font-family: Georgia, serif; }
-            .commentaire-form { margin-top: 30px; display: flex; flex-direction: column; gap: 12px; }
-            .commentaire-form label { display: block; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #a8a8b8; font-family: Georgia, serif; margin:0; }
-            .commentaire-form textarea { width: 100% !important; min-height: 100px; padding: 14px !important; background: #17131d !important; border: 1px solid #3a3245 !important; border-radius: 4px !important; color: #cdc2b8 !important; font-family: Georgia, serif !important; font-size: 15px; resize: vertical; box-sizing: border-box; display:block; }
-            .commentaire-form textarea:focus { outline: none; border-color: #b01828 !important; }
-            .commentaire-form button { margin-top: 10px; align-self: flex-start; padding: 10px 24px; background: #1c1624 !important; border: 1px solid #807f8c !important; border-radius: 4px; color: #c8bcb4 !important; font-family: Georgia, serif !important; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: 0.2s; }
-            .commentaire-form button:hover { border-color: #b01828 !important; color: #e05a6a !important; }
-            .message-commentaire { display: none; padding: 10px 14px; border-radius: 4px; font-size: 14px; margin-top: 10px; font-family: Georgia, serif; }
-            .message-commentaire.visible { display: block; }
-            .message-commentaire.success { background: rgba(160,184,208,0.1); border-left: 3px solid #a0b8d0; color: #a0b8d0; }
-            .message-commentaire.error { background: rgba(140,26,40,0.15); border-left: 3px solid #b01828; color: #e0a8a8; }
-            .commentaire-item { background: #1c1624; border: 1px solid rgba(168,168,184,0.2); border-left: 3px solid #807f8c; border-radius: 4px; padding: 16px 20px; margin-bottom: 16px; font-family: Georgia, serif; }
-            .commentaire-meta { font-size: 12px; color: #8a8088; margin-bottom: 8px; font-style: italic; }
-            .commentaire-contenu { font-size: 16px; color: #cdc2b8; line-height: 1.6; white-space: pre-line; }
-            .reponse-admin { margin-top: 14px; padding: 12px 16px; background: rgba(140,26,40,0.1); border-left: 2px solid #8c1a28; border-radius: 3px; }
-            .reponse-admin .label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #e05a6a; margin-bottom: 4px; display: block; }
-            .reponse-admin .texte { font-size: 15px; color: #c8bcb4; white-space: pre-line; }
-        </style>
-        
-        <div class="commentaires-titre">Commentaires sur l'arc</div>
+    <div class="texte" id="acte-texte">
+        <p class="loading">Chargement du texte…</p>
+    </div>
+    <div class="acte-nav" id="acte-nav"></div>
+    <section class="commentaires-section" id="commentaires-section">
+        <div class="commentaires-titre">Commentaires</div>
         <div id="commentaires-liste">
             <p class="aucun-commentaire">Chargement…</p>
         </div>
@@ -550,10 +785,6 @@
             <div class="message-commentaire" id="message-commentaire"></div>
         </form>
     </section>
-
-    <p class="empty-note" id="actes-vide" style="display:none;">
-        Aucun acte pour cet arc pour l'instant.
-    </p>
 </main>
 
 <!-- DÉCORATION BAS -->
@@ -679,21 +910,51 @@
     <svg class="lycoris b4 small" viewBox="0 0 100 100"><use href="#lycoris-mini"/></svg>
 </div>
 
+<!-- RÉGLAGES DE LECTURE -->
+<div class="reglages-wrap" id="reglages-wrap">
+    <button class="reglages-btn" id="reglages-btn" aria-label="Réglages de lecture">Aa</button>
+    <div class="reglages-panel" id="reglages-panel">
+        <div class="reglage-ligne">
+            <span>Thème</span>
+            <div class="reglage-options">
+                <button class="reglage-opt" data-type="theme" data-val="dark">Sombre</button>
+                <button class="reglage-opt" data-type="theme" data-val="sepia">Sépia</button>
+                <button class="reglage-opt" data-type="theme" data-val="light">Clair</button>
+            </div>
+        </div>
+        <div class="reglage-ligne">
+            <span>Taille</span>
+            <div class="reglage-options">
+                <button class="reglage-opt" data-type="font" data-val="small">Petit</button>
+                <button class="reglage-opt" data-type="font" data-val="normal">Normal</button>
+                <button class="reglage-opt" data-type="font" data-val="large">Grand</button>
+            </div>
+        </div>
+        <div class="reglage-ligne">
+            <span>Largeur</span>
+            <div class="reglage-options">
+                <button class="reglage-opt" data-type="width" data-val="narrow">Étroit</button>
+                <button class="reglage-opt" data-type="width" data-val="wide">Large</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- BOUTON RETOUR EN HAUT -->
 <button id="backToTop" aria-label="Retour en haut">↑</button>
 
-<!-- CHARGEMENT DES DONNÉES + AFFICHAGE DE L'ARC -->
+<!-- CHARGEMENT DES DONNÉES + AFFICHAGE DU TEXTE -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="data/config.js"></script>
-<script src="data/api.js"></script>
-<script src="data/nav.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/nav.js"></script>
 
 <script>
     (function creerEclats() {
         const conteneur = document.getElementById('shards-bg');
         if (!conteneur) return;
         const estMobile = window.innerWidth < 800;
-        const nb = estMobile ? 7 : 18;
+        const nb = estMobile ? 3 : 4;
         for (let i = 0; i < nb; i++) {
             const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
             svg.setAttribute('viewBox', '0 0 100 100');
@@ -722,90 +983,104 @@
 </script>
 
 <script>
-    const STATUTS = {
-        publie:    { texte: "Publié" },
-        redaction: { texte: "Rédaction" },
-        brouillon: { texte: "Brouillon" }
-    };
-
-    async function afficherArc() {
+    // On enveloppe tout dans une fonction : elle sera appelée
+    // au chargement ET à chaque changement de "#" dans l'URL.
+    async function afficherActe() {
         const id = window.location.hash.slice(1);
 
-        const titreEl = document.getElementById("arc-titre");
-        const statutEl = document.getElementById("arc-statut");
-        const descEl = document.getElementById("arc-description");
-        const synopsisContainer = document.getElementById("arc-synopsis");
-        const actesContainer = document.getElementById("actes-container");
-        const actesVide = document.getElementById("actes-vide");
+        const contexteEl = document.getElementById("acte-contexte");
+        const titreEl = document.getElementById("acte-titre");
+        const texteEl = document.getElementById("acte-texte");
+        const backLink = document.getElementById("back-link");
+        const navContainer = document.getElementById("acte-nav");
 
-        // On remet tout à zéro à chaque rechargement
-        synopsisContainer.innerHTML = "";
-        actesContainer.innerHTML = "";
-        actesVide.style.display = "none";
-        statutEl.innerHTML = "";
+        navContainer.innerHTML = "";
 
-        let arc = null;
+        let acte = null;
         try {
-            arc = await chargerArc(id);
+            acte = await chargerActe(id);
         } catch (err) {
             console.error(err);
         }
 
-        if (!arc) {
-            titreEl.textContent = "Arc introuvable";
-            descEl.textContent = "Aucun arc ne correspond à cet identifiant.";
+        if (!acte) {
+            contexteEl.textContent = "";
+            titreEl.textContent = "Acte introuvable";
+            texteEl.innerHTML = '<p class="error">Aucun acte ne correspond à cet identifiant.</p>';
             return;
         }
 
-        titreEl.textContent = arc.titre;
+        const arc = await chargerArc(acte.arc_id);
 
-        const statutInfo = STATUTS[arc.statut] || { texte: arc.statut };
-        const spanStatut = document.createElement("span");
-        spanStatut.className = "status " + arc.statut;
-        spanStatut.textContent = statutInfo.texte;
-        statutEl.appendChild(spanStatut);
-
-        descEl.textContent = arc.description || "";
-
-        document.title = arc.titre + " — Krieg Senki";
-
-        // --- Synopsis ---
-        if (arc.synopsis && arc.synopsis.trim().length > 0) {
-            const titreSyn = document.createElement("div");
-            titreSyn.className = "synopsis-titre";
-            titreSyn.textContent = "Synopsis";
-            synopsisContainer.appendChild(titreSyn);
-
-            const paragraphes = arc.synopsis
-                .split(/\r?\n\s*\r?\n/)
-                .map(function (p) { return p.trim(); })
-                .filter(function (p) { return p.length > 0; });
-
-            paragraphes.forEach(function (p) {
-                const para = document.createElement("p");
-                para.textContent = p;
-                para.style.whiteSpace = "pre-line";
-                synopsisContainer.appendChild(para);
-            });
+        if (!arc) {
+            contexteEl.textContent = "";
+            titreEl.textContent = "Arc introuvable pour cet acte";
+            texteEl.innerHTML = "";
+            return;
         }
 
-        // --- Commentaires sur l'arc ---
+        contexteEl.textContent = arc.titre + " · Acte " + acte.numero;
+        titreEl.textContent = acte.titre;
+
+        backLink.href = "arc.html#" + arc.id;
+        backLink.textContent = "← Retour à " + arc.titre;
+
+        document.title = acte.titre + " — " + arc.titre;
+
+        // --- Navigation entre les actes du même arc ---
+        const actesDeLArc = await chargerActesDuMemeArc(arc.id);
+
+        const indexCourant = actesDeLArc.findIndex(function (a) { return a.id === acte.id; });
+        const actePrec = indexCourant > 0 ? actesDeLArc[indexCourant - 1] : null;
+        const acteSuiv = indexCourant >= 0 && indexCourant < actesDeLArc.length - 1
+            ? actesDeLArc[indexCourant + 1]
+            : null;
+
+        function creerLienNav(acteCible, sens) {
+            const lien = document.createElement("a");
+            lien.className = "nav-link " + sens;
+            lien.href = "acte.html#" + acteCible.id;
+
+            const label = document.createElement("span");
+            label.className = "nav-label";
+            label.textContent = sens === "prev"
+                ? "← Acte " + acteCible.numero
+                : "Acte " + acteCible.numero + " →";
+            lien.appendChild(label);
+
+            const titre = document.createElement("span");
+            titre.className = "nav-titre";
+            titre.textContent = acteCible.titre;
+            lien.appendChild(titre);
+
+            return lien;
+        }
+
+        if (actePrec) {
+            navContainer.appendChild(creerLienNav(actePrec, "prev"));
+        }
+        if (acteSuiv) {
+            navContainer.appendChild(creerLienNav(acteSuiv, "next"));
+        }
+
+        // --- Commentaires ---
+        const commSection = document.getElementById("commentaires-section");
         const commListe = document.getElementById("commentaires-liste");
         const commForm = document.getElementById("commentaire-form");
         const commTextarea = document.getElementById("nouveau-commentaire");
         const btnEnvoyer = document.getElementById("btn-envoyer-commentaire");
         const msgComm = document.getElementById("message-commentaire");
 
-        async function chargerCommentairesUI(arcId) {
+        async function chargerCommentairesUI(acteId) {
             commListe.innerHTML = '<p class="aucun-commentaire">Chargement…</p>';
             commForm.style.display = "block";
             
             try {
-                const comms = await chargerCommentaires(arcId, 'arc');
+                const comms = await chargerCommentaires(acteId, 'acte');
                 commListe.innerHTML = "";
                 
                 if (comms.length === 0) {
-                    commListe.innerHTML = '<p class="aucun-commentaire">Aucun commentaire pour l\'instant.</p>';
+                    commListe.innerHTML = '<p class="aucun-commentaire">Aucun commentaire pour l\'instant. Sois le premier !</p>';
                     return;
                 }
 
@@ -816,7 +1091,7 @@
                     const meta = document.createElement("div");
                     meta.className = "commentaire-meta";
                     const date = new Date(c.created_at);
-                    meta.textContent = "Anonyme · " + date.toLocaleDateString('fr-FR');
+                    meta.textContent = "Anonyme · " + date.toLocaleDateString('fr-FR') + " à " + date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
                     div.appendChild(meta);
 
                     const contenu = document.createElement("div");
@@ -827,35 +1102,39 @@
                     if (c.reponse_admin && c.reponse_admin.trim()) {
                         const rep = document.createElement("div");
                         rep.className = "reponse-admin";
+                        
                         const label = document.createElement("span");
                         label.className = "label";
                         label.textContent = "Réponse de l'auteur";
                         rep.appendChild(label);
+                        
                         const txt = document.createElement("div");
                         txt.className = "texte";
                         txt.textContent = c.reponse_admin;
                         rep.appendChild(txt);
+                        
                         div.appendChild(rep);
                     }
+
                     commListe.appendChild(div);
                 });
             } catch (err) {
                 console.error(err);
-                commListe.innerHTML = '<p class="aucun-commentaire">Erreur de chargement.</p>';
+                commListe.innerHTML = '<p class="aucun-commentaire">Impossible de charger les commentaires.</p>';
             }
         }
 
         commForm.addEventListener("submit", async function (e) {
             e.preventDefault();
             const texte = commTextarea.value.trim();
-            if (!texte || !arc) return;
+            if (!texte || !acteEnCours) return;
 
             btnEnvoyer.disabled = true;
             btnEnvoyer.textContent = "Envoi…";
             msgComm.className = "message-commentaire";
 
             try {
-                await ajouterCommentaire(arc.id, texte, 'arc');
+                await ajouterCommentaire(acteEnCours.id, texte, 'acte');
                 commTextarea.value = "";
                 msgComm.textContent = "Merci ! Ton commentaire sera publié après validation.";
                 msgComm.className = "message-commentaire visible success";
@@ -868,47 +1147,129 @@
             }
         });
 
-        // --- Actes ---
-        chargerCommentairesUI(arc.id);
-        try {
-            const actes = await chargerActesParArc(arc.id);
+        // --- Affichage du texte ---
+        texteEl.innerHTML = "";
 
-            if (actes.length === 0) {
-                actesVide.style.display = "block";
-            } else {
-                actes.forEach(function (acte) {
-                    const row = document.createElement("a");
-                    row.className = "acte-row";
-                    row.href = "acte.html#" + acte.id;
-
-                    const num = document.createElement("span");
-                    num.className = "acte-num";
-                    num.textContent = "Acte " + acte.numero;
-                    row.appendChild(num);
-
-                    const titre = document.createElement("span");
-                    titre.className = "acte-titre";
-                    titre.textContent = acte.titre;
-                    row.appendChild(titre);
-
-                    const statutInfo2 = STATUTS[acte.statut] || { texte: acte.statut };
-                    const statut = document.createElement("span");
-                    statut.className = "acte-statut " + acte.statut;
-                    statut.textContent = statutInfo2.texte;
-                    row.appendChild(statut);
-
-                    actesContainer.appendChild(row);
-                });
-            }
-        } catch (err) {
-            console.error(err);
-            actesVide.textContent = "Impossible de charger les actes.";
-            actesVide.style.display = "block";
+        const contenu = acte.contenu || "";
+        if (contenu.trim().length === 0) {
+            texteEl.innerHTML = '<p class="loading">Aucun contenu pour cet acte.</p>';
+            return;
         }
+
+        // Détecte si le contenu est du HTML (éditeur Quill)
+        // ou du texte brut (anciens actes importés).
+        const estHtml = /<[a-z][\s\S]*>/i.test(contenu);
+
+        if (estHtml) {
+            // Contenu HTML : on l'insère tel quel dans un conteneur stylé
+            const htmlWrap = document.createElement("div");
+            htmlWrap.className = "texte-html";
+            htmlWrap.innerHTML = contenu;
+            texteEl.appendChild(htmlWrap);
+        } else {
+            // Texte brut : on découpe en paragraphes, comme avant
+            const paragraphes = contenu
+                .split(/\r?\n\s*\r?\n/)
+                .map(function (p) { return p.trim(); })
+                .filter(function (p) { return p.length > 0; });
+
+            paragraphes.forEach(function (p) {
+                if (p === "---") {
+                    const sep = document.createElement("p");
+                    sep.className = "separateur";
+                    sep.textContent = "• • •";
+                    texteEl.appendChild(sep);
+                    return;
+                }
+
+                const para = document.createElement("p");
+                para.textContent = p;
+                para.style.whiteSpace = "pre-line";
+                texteEl.appendChild(para);
+            });
+        }
+
+        // Charge les commentaires pour cet acte
+        chargerCommentairesUI(acte.id);
+        msgComm.className = "message-commentaire";
+
+        window.scrollTo({ top: 0, behavior: "instant" });
     }
 
-    afficherArc();
-    window.addEventListener("hashchange", afficherArc);
+    afficherActe();
+    window.addEventListener("hashchange", afficherActe);
+
+    // ---- Réglages de lecture ----
+    (function initReglages() {
+        const wrap = document.getElementById('reglages-wrap');
+        if (!wrap) return;
+
+        const btn = document.getElementById('reglages-btn');
+        const panel = document.getElementById('reglages-panel');
+        const opts = panel.querySelectorAll('.reglage-opt');
+
+        // Valeurs par défaut
+        const defaults = { theme: 'dark', font: 'normal', width: 'narrow' };
+        
+        // Charge les préférences
+        let prefs = { ...defaults };
+        try {
+            const saved = localStorage.getItem('kriegsenki_reglages');
+            if (saved) prefs = { ...defaults, ...JSON.parse(saved) };
+        } catch (e) {}
+
+        function appliquer() {
+            // Enlève les anciennes classes
+            document.body.classList.remove('theme-sepia', 'theme-light', 'font-small', 'font-large', 'width-wide');
+            
+            // Applique les nouvelles
+            if (prefs.theme === 'sepia') document.body.classList.add('theme-sepia');
+            if (prefs.theme === 'light') document.body.classList.add('theme-light');
+            
+            if (prefs.font === 'small') document.body.classList.add('font-small');
+            if (prefs.font === 'large') document.body.classList.add('font-large');
+            
+            if (prefs.width === 'wide') document.body.classList.add('width-wide');
+
+            // Met à jour l'état visuel des boutons
+            opts.forEach(o => {
+                const type = o.dataset.type;
+                const val = o.dataset.val;
+                if (prefs[type] === val) {
+                    o.classList.add('actif');
+                } else {
+                    o.classList.remove('actif');
+                }
+            });
+        }
+
+        // Au démarrage
+        appliquer();
+
+        // Clic sur le bouton "Aa"
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            panel.classList.toggle('visible');
+        });
+
+        // Fermer si on clique ailleurs
+        document.addEventListener('click', function (e) {
+            if (!wrap.contains(e.target)) {
+                panel.classList.remove('visible');
+            }
+        });
+
+        // Clic sur une option
+        opts.forEach(o => {
+            o.addEventListener('click', function () {
+                const type = this.dataset.type;
+                const val = this.dataset.val;
+                prefs[type] = val;
+                localStorage.setItem('kriegsenki_reglages', JSON.stringify(prefs));
+                appliquer();
+            });
+        });
+    })();
 
     // Bouton retour en haut
     const btn = document.getElementById('backToTop');

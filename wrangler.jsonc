@@ -1,0 +1,10 @@
+// Configuration du déploiement Cloudflare (Workers).
+// Seul le dossier site/ est mis en ligne : les scripts, le SQL
+// et les notes du dépôt ne sont plus publiés.
+{
+  "name": "kriegsenki",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site"
+  }
+}
