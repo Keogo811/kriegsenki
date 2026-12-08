@@ -610,7 +610,105 @@
         @media (max-width: 800px) {
             .ecriture { grid-template-columns: minmax(0, 1fr); }
         }
+        /* ============================================================
+           Refonte douce (Arc 28) : moins de cadres, lignes plus calmes.
+           Le décor (bandeaux miroir, lycoris) ne change pas.
+           ============================================================ */
+        .boite { background: none; border: 0; border-radius: 0; margin-bottom: 34px; overflow: visible; }
+        .boite-header {
+            background: none !important;
+            border-bottom: 1px solid rgba(168, 168, 184, 0.14);
+            padding: 4px 2px 10px;
+            gap: 10px;
+        }
+        .boite-titre {
+            margin: 0;
+            font-weight: normal;
+            font-family: Georgia, serif;
+            font-size: 20px;
+            letter-spacing: 0.4px;
+            color: var(--heading);
+            cursor: default;
+        }
+        .boite-titre:hover { color: var(--heading); }
+        .boite-titre.sans-boite { font-style: italic; color: var(--silver); }
+        .boite-nb { font-family: Georgia, serif; font-size: 13px; letter-spacing: 0; }
+        .boite-contenu { padding: 14px 0 0; display: flex; flex-direction: column; gap: 10px; }
+
+        .arc-bloc {
+            background: #1c1624;
+            border: 0;
+            border-radius: 10px;
+            margin: 0;
+            overflow: visible;
+            transition: box-shadow 0.25s ease;
+        }
+        .arc-bloc:hover { box-shadow: 0 0 0 1px rgba(168, 168, 184, 0.12), 0 6px 22px rgba(0, 0, 0, 0.25); }
+        .arc-header { padding: 12px 14px; gap: 12px; border-radius: 10px; }
+        .arc-header:hover { background: none; }
+        .arc-infos { flex: 1; min-width: 200px; }
+        .arc-header-titre { font-size: 18px; color: var(--heading); min-width: 0; letter-spacing: 0.2px; }
+        .arc-meta-ligne { font-size: 13px; color: var(--text-soft); margin-top: 1px; }
+
+        .actes-liste { padding: 0 14px 10px 54px; border-top: 0; }
+        .acte-ligne {
+            padding: 7px 4px;
+            gap: 14px;
+            border-bottom: 0;
+            border-top: 1px solid rgba(168, 168, 184, 0.07);
+            flex-wrap: nowrap;
+        }
+        .acte-num { min-width: 22px; width: 22px; font-family: Georgia, serif; font-size: 14px; color: var(--text-soft); font-variant-numeric: tabular-nums; }
+        .acte-titre {
+            flex: 1;
+            min-width: 0;
+            font-family: Georgia, serif;
+            font-size: 15px;
+            color: var(--text);
+            text-decoration: none;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .acte-titre:hover { color: #e05a6a; }
+        .acte-mots { font-family: Georgia, serif; font-size: 13px; }
+        .acte-ligne .statut { min-width: 92px; }
+        .nouvel-acte {
+            margin: 6px 0 2px 36px;
+            padding: 6px 0;
+            background: none;
+            border: 0;
+            color: var(--alice);
+            font-family: Georgia, serif;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .nouvel-acte:hover { color: #c8d8e8; text-decoration: underline; }
+        .vide { padding: 10px 4px; }
+
+        /* Panneaux du haut */
+        .panneau { background: #1c1624; border: 0; border-radius: 10px; }
+        .reprendre-principal { border: 0; border-radius: 8px; background: #241c2e; box-shadow: inset 0 0 0 1px rgba(140, 26, 40, 0.35); }
+        .reprendre-principal:hover { background: #2a2034; box-shadow: inset 0 0 0 1px rgba(176, 24, 40, 0.6), 0 0 22px rgba(140, 26, 40, 0.18); }
+        .reprendre-titre { color: var(--heading); }
+        .chiffre { border: 0; padding: 4px 2px; }
+        .recents a span:last-child, .reprendre-meta { font-family: Georgia, serif; }
+        .filtre-arcs input { border-radius: 8px; }
+        .barre-actions { justify-content: flex-start; }
+        .reprendre-arc { text-transform: none; letter-spacing: 0.3px; font-size: 13px; }
+        .histo-legende, .mots-arc, .acte-mots { font-family: Georgia, serif; }
+        .barre-actions .intro { flex: 1 1 260px; }
+
+        @media (max-width: 700px) {
+            .actes-liste { padding: 0 10px 10px 14px; }
+            .acte-ligne { flex-wrap: wrap; gap: 4px 12px; }
+            .acte-titre { flex: 1 1 calc(100% - 90px); white-space: normal; }
+            .acte-mots { margin-left: 36px; }
+            .acte-ligne .statut { min-width: 0; }
+            .arc-infos { min-width: calc(100% - 60px); }
+        }
     </style>
+    <link href="data/theme.css" rel="stylesheet">
 </head>
 <body>
 
@@ -781,7 +879,7 @@
 
             <form class="idee-rapide" id="idee-rapide">
                 <input type="text" id="idee-texte" placeholder="Une idée rapide → carnet" autocomplete="off">
-                <button class="btn small primary" type="submit">Noter</button>
+                <button class="btn small" type="submit">Noter</button>
             </form>
             <div class="idee-rapide-info" id="idee-info"></div>
         </div>
@@ -796,7 +894,7 @@
     <div class="barre-actions">
         <p class="intro">Tous tes arcs et actes. Clique sur un arc pour voir ses actes.</p>
         <button class="btn primary" id="btn-nouvel-arc">+ Nouvel arc</button>
-        <button class="btn primary" id="btn-nouvelle-boite">+ Nouvelle boîte</button>
+        <button class="btn" id="btn-nouvelle-boite">+ Nouvelle boîte</button>
     </div>
 
     <div class="filtre-arcs">
@@ -1044,258 +1142,172 @@
         if (champFiltre.value.trim()) appliquerFiltre();
     }
 
-    function construireBlocBoite(boite) {
-        const arcs = tousLesArcs.filter(a => a.boite_id === boite.id);
+    // ============================================================
+    // Construction de la liste : boîtes › arcs › actes
+    // Chaque ligne montre l'essentiel ; le reste est dans le menu « ⋯ ».
+    // ============================================================
 
-        const bloc = document.createElement("div");
-        bloc.className = "boite";
-
+    function enteteBoite(titreTexte, nbArcs, ouverte, quoi, menu, italique) {
         const header = document.createElement("div");
         header.className = "boite-header";
-
-        const ouverte = !etatReplis.boitesFermees.includes(boite.id);
-        const toggle = creerBoutonRepli(ouverte, "la boîte " + boite.nom, "boite-toggle");
+        const toggle = creerBoutonRepli(ouverte, quoi, "boite-toggle");
         header.appendChild(toggle);
 
-        const titre = document.createElement("button");
-        titre.type = "button";
-        titre.className = "boite-titre bouton-nu";
-        titre.textContent = boite.nom;
-        titre.title = "Renommer la boîte";
-        titre.addEventListener("click", function (e) {
-            e.stopPropagation();
-            renommerBoiteUI(boite);
-        });
+        const titre = document.createElement("h2");
+        titre.className = "boite-titre" + (italique ? " sans-boite" : "");
+        titre.textContent = titreTexte;
         header.appendChild(titre);
 
         const nbEl = document.createElement("span");
         nbEl.className = "boite-nb";
-        nbEl.textContent = arcs.length + (arcs.length > 1 ? " arcs" : " arc");
+        nbEl.textContent = pluriel(nbArcs, "arc");
         header.appendChild(nbEl);
 
-        const btnSuppr = document.createElement("button");
-        btnSuppr.className = "btn small";
-        btnSuppr.textContent = "Supprimer";
-        btnSuppr.title = "Supprimer cette boîte (les arcs reviendront dans Sans boîte)";
-        btnSuppr.addEventListener("click", function (e) {
-            e.stopPropagation();
-            supprimerBoiteUI(boite);
-        });
-        header.appendChild(btnSuppr);
+        if (menu) header.appendChild(menu);
+        return { header: header, toggle: toggle };
+    }
 
-        bloc.appendChild(header);
+    function construireBlocBoite(boite) {
+        const arcs = tousLesArcs.filter(a => a.boite_id === boite.id);
+        const bloc = document.createElement("section");
+        bloc.className = "boite";
+        bloc.dataset.boite = boite.id;
+
+        const ouverte = !etatReplis.boitesFermees.includes(boite.id);
+        const menu = creerMenuActions("Actions de la boîte " + boite.nom, [
+            { libelle: "Renommer la boîte…", action: function () { renommerBoiteUI(boite); } },
+            null,
+            { libelle: "Supprimer la boîte…", danger: true, action: function () { supprimerBoiteUI(boite); } }
+        ], "Les arcs d'une boîte supprimée ne sont pas supprimés.");
+        const tete = enteteBoite(boite.nom, arcs.length, ouverte, "la boîte " + boite.nom, menu, false);
+        bloc.appendChild(tete.header);
 
         const corps = document.createElement("div");
         corps.className = "boite-contenu";
-
         if (arcs.length === 0) {
             const vide = document.createElement("div");
             vide.className = "vide";
-            vide.textContent = "Aucun arc dans cette boîte. Utilise le sélecteur d'un arc pour le déplacer ici.";
+            vide.textContent = "Aucun arc dans cette boîte. Utilise « Changer de boîte » dans le menu ⋯ d'un arc pour l'y ranger.";
             corps.appendChild(vide);
         } else {
             arcs.forEach(arc => corps.appendChild(construireBlocArc(arc)));
         }
-
         bloc.appendChild(corps);
-        bloc.dataset.boite = boite.id;
-        brancherRepli(toggle, corps, ouverte, function (estOuvert) { memoriserBoite(boite.id, estOuvert); });
-
+        brancherRepli(tete.toggle, corps, ouverte, function (estOuvert) { memoriserBoite(boite.id, estOuvert); });
         return bloc;
     }
 
-    // Retourne la liste des arcs du même contexte (même boîte, ou sans boîte)
-    // afin de gérer le réordonnancement à l'intérieur de ce groupe.
+    // Arcs du même groupe (même boîte, ou sans boîte), pour monter / descendre
     function obtenirArcsDuContexte(arc) {
-        if (arc.boite_id) {
-            return tousLesArcs.filter(a => a.boite_id === arc.boite_id);
-        }
+        if (arc.boite_id) return tousLesArcs.filter(a => a.boite_id === arc.boite_id);
         return tousLesArcs.filter(a => !a.boite_id);
     }
 
     function construireBlocSansBoite(arcs) {
-        const bloc = document.createElement("div");
+        const bloc = document.createElement("section");
         bloc.className = "boite";
-        bloc.style.borderLeftColor = "var(--silver-soft)";
-
-        const header = document.createElement("div");
-        header.className = "boite-header";
-        header.style.background = "rgba(168, 168, 184, 0.04)";
-
         const ouverte = !etatReplis.boitesFermees.includes("__sans_boite");
-        const toggle = creerBoutonRepli(ouverte, "les arcs sans boîte", "boite-toggle");
-        header.appendChild(toggle);
-
-        const titre = document.createElement("div");
-        titre.className = "boite-titre";
-        titre.textContent = "Sans boîte";
-        titre.style.cursor = "default";
-        titre.style.fontStyle = "italic";
-        header.appendChild(titre);
-
-        const nbEl = document.createElement("span");
-        nbEl.className = "boite-nb";
-        nbEl.textContent = arcs.length + (arcs.length > 1 ? " arcs" : " arc");
-        header.appendChild(nbEl);
-
-        bloc.appendChild(header);
-
+        const tete = enteteBoite("Sans boîte", arcs.length, ouverte, "les arcs sans boîte", null, true);
+        bloc.appendChild(tete.header);
         const corps = document.createElement("div");
         corps.className = "boite-contenu";
         arcs.forEach(arc => corps.appendChild(construireBlocArc(arc)));
         bloc.appendChild(corps);
-        brancherRepli(toggle, corps, ouverte, function (estOuvert) { memoriserBoite("__sans_boite", estOuvert); });
-
+        brancherRepli(tete.toggle, corps, ouverte, function (estOuvert) { memoriserBoite("__sans_boite", estOuvert); });
         return bloc;
+    }
+
+    function ligneStatut(statut) {
+        const s = document.createElement("span");
+        s.className = "statut " + statut;
+        s.textContent = libelleStatut(statut);
+        return s;
+    }
+
+    async function creerActeUI(arc) {
+        const rep = await demanderFormulaire("Nouvel acte dans « " + arc.titre + " »", [
+            { nom: "titre", label: "Titre", requis: true, aide: "Il sera créé en brouillon, et l'éditeur s'ouvrira." }
+        ], "Créer et écrire");
+        if (!rep || !rep.titre) return;
+        try {
+            const numero = await prochainNumeroActe(arc.id);
+            const nouvelActe = await creerActe({ arc_id: arc.id, numero: numero, titre: rep.titre, statut: "brouillon", contenu: "" });
+            window.location.href = "editer-acte.html#" + encodeURIComponent(nouvelActe.id);
+        } catch (err) { signalerErreur(err.message); }
+    }
+
+    async function deplacerArcUI(arc) {
+        const options = [{ valeur: "", libelle: "Sans boîte" }].concat(
+            toutesLesBoites.map(function (b) { return { valeur: b.id, libelle: b.nom }; }));
+        const rep = await demanderFormulaire("Changer de boîte", [
+            { nom: "boite", label: "Ranger « " + arc.titre + " » dans", options: options, valeur: arc.boite_id || "" }
+        ], "Déplacer");
+        if (!rep) return;
+        try {
+            await changerBoiteArc(arc.id, rep.boite || null);
+            await chargerTout();
+        } catch (err) { signalerErreur(err.message); }
     }
 
     function construireBlocArc(arc) {
         const actes = actesParArc[arc.id] || [];
-
-        const bloc = document.createElement("div");
-        bloc.className = "arc-bloc";
-
-        const header = document.createElement("div");
-        header.className = "arc-header";
-
-        // Boutons de réordonnancement
-        const ordreBtns = document.createElement("div");
-        ordreBtns.className = "ordre-btns";
-
+        const mots = actes.reduce(function (t, a) { return t + (a.nb_mots || 0); }, 0);
         const arcsDuContexte = obtenirArcsDuContexte(arc);
         const indexArc = arcsDuContexte.findIndex(a => a.id === arc.id);
         const arcPrec = indexArc > 0 ? arcsDuContexte[indexArc - 1] : null;
-        const arcSuiv = indexArc >= 0 && indexArc < arcsDuContexte.length - 1
-            ? arcsDuContexte[indexArc + 1] : null;
+        const arcSuiv = indexArc >= 0 && indexArc < arcsDuContexte.length - 1 ? arcsDuContexte[indexArc + 1] : null;
 
-        const btnUp = document.createElement("button");
-        btnUp.className = "ordre-btn";
-        btnUp.textContent = "↑";
-        btnUp.title = "Monter cet arc";
-        btnUp.setAttribute("aria-label", "Monter l'arc " + arc.titre);
-        btnUp.disabled = !arcPrec;
-        btnUp.addEventListener("click", async function (e) {
-            e.stopPropagation();
-            if (!arcPrec) return;
-            try {
-                await echangerOrdreArcs(arc, arcPrec);
-                await chargerTout();
-            } catch (err) { signalerErreur(err.message); }
-        });
-        ordreBtns.appendChild(btnUp);
+        const bloc = document.createElement("div");
+        bloc.className = "arc-bloc";
+        bloc.dataset.recherche = (arc.titre + " " + arc.id).toLowerCase();
 
-        const btnDown = document.createElement("button");
-        btnDown.className = "ordre-btn";
-        btnDown.textContent = "↓";
-        btnDown.title = "Descendre cet arc";
-        btnDown.setAttribute("aria-label", "Descendre l'arc " + arc.titre);
-        btnDown.disabled = !arcSuiv;
-        btnDown.addEventListener("click", async function (e) {
-            e.stopPropagation();
-            if (!arcSuiv) return;
-            try {
-                await echangerOrdreArcs(arc, arcSuiv);
-                await chargerTout();
-            } catch (err) { signalerErreur(err.message); }
-        });
-        ordreBtns.appendChild(btnDown);
-
-        header.appendChild(ordreBtns);
+        const header = document.createElement("div");
+        header.className = "arc-header";
 
         const arcOuvert = etatReplis.arcsOuverts.includes(arc.id);
         const toggle = creerBoutonRepli(arcOuvert, "l'arc " + arc.titre, "arc-toggle");
         header.appendChild(toggle);
 
+        const infos = document.createElement("div");
+        infos.className = "arc-infos";
         const titre = document.createElement("div");
         titre.className = "arc-header-titre";
         titre.textContent = arc.titre;
-        header.appendChild(titre);
+        infos.appendChild(titre);
+        const meta = document.createElement("div");
+        meta.className = "arc-meta-ligne";
+        meta.appendChild(document.createTextNode(pluriel(actes.length, "acte") + " · " + pluriel(mots, "mot") + " · "));
+        meta.appendChild(ligneStatut(arc.statut));
+        infos.appendChild(meta);
+        header.appendChild(infos);
 
-        // Badge bien visible
-        const badge = document.createElement("span");
-        badge.className = "arc-nb-badge";
-        const nb = document.createElement("span");
-        nb.className = "nb";
-        nb.textContent = actes.length;
-        badge.appendChild(nb);
-        badge.appendChild(document.createTextNode(actes.length > 1 ? " actes" : " acte"));
-        header.appendChild(badge);
-
-        const motsArc = document.createElement("span");
-        motsArc.className = "mots-arc";
-        motsArc.textContent = pluriel(actes.reduce(function (t, a) { return t + (a.nb_mots || 0); }, 0), "mot");
-        header.appendChild(motsArc);
-
-        const idEl = document.createElement("div");
-        idEl.className = "arc-header-id";
-        idEl.textContent = arc.id;
-        header.appendChild(idEl);
-
-        const statut = document.createElement("span");
-        statut.className = "statut " + arc.statut;
-        statut.textContent = libelleStatut(arc.statut);
-        header.appendChild(statut);
-
-        // Sélecteur de boîte
-        const select = document.createElement("select");
-        select.className = "boite-select";
-        select.title = "Déplacer cet arc dans une boîte";
-        select.setAttribute("aria-label", "Boîte de l'arc " + arc.titre);
-
-        const optSans = document.createElement("option");
-        optSans.value = "";
-        optSans.textContent = "Sans boîte";
-        select.appendChild(optSans);
-
-        toutesLesBoites.forEach(b => {
-            const opt = document.createElement("option");
-            opt.value = b.id;
-            opt.textContent = b.nom;
-            if (arc.boite_id === b.id) opt.selected = true;
-            select.appendChild(opt);
-        });
-
-        select.addEventListener("click", e => e.stopPropagation());
-        select.addEventListener("change", async function (e) {
-            e.stopPropagation();
-            const nouvelleBoite = select.value || null;
-            try {
-                await changerBoiteArc(arc.id, nouvelleBoite);
-                await chargerTout();
-            } catch (err) {
-                signalerErreur(err.message);
-            }
-        });
-        header.appendChild(select);
-
-        const btnModifier = document.createElement("button");
+        const btnModifier = document.createElement("a");
         btnModifier.className = "btn small";
-        btnModifier.textContent = "Modifier";
-        btnModifier.addEventListener("click", function (e) {
-            e.stopPropagation();
-            window.location.href = "editer-arc.html#" + arc.id;
-        });
+        btnModifier.href = "editer-arc.html#" + encodeURIComponent(arc.id);
+        btnModifier.textContent = "Modifier l'arc";
         header.appendChild(btnModifier);
 
-        const btnSuppr = document.createElement("button");
-        btnSuppr.className = "btn small";
-        btnSuppr.textContent = "Supprimer";
-        btnSuppr.title = "Supprimer définitivement cet arc et tous ses actes";
-        btnSuppr.addEventListener("click", async function (e) {
-            e.stopPropagation();
-            const ok = await demanderConfirmation(
-                "Supprimer l'arc",
-                "« " + arc.titre + " » et ses " + pluriel(actes.length, "acte") + " seront supprimés.\n" +
-                "Les actes resteront récupérables dans la Corbeille, mais pas la fiche de l'arc (titre, synopsis, tags).",
-                "Supprimer"
-            );
-            if (!ok) return;
-            try {
-                await supprimerArc(arc.id);
-                await chargerTout();
-            } catch (err) { signalerErreur(err.message); }
-        });
-        header.appendChild(btnSuppr);
+        header.appendChild(creerMenuActions("Actions de l'arc " + arc.titre, [
+            { libelle: "Nouvel acte…", action: function () { creerActeUI(arc); } },
+            { libelle: "Voir sur le site", action: function () { window.location.href = "arc.html#" + encodeURIComponent(arc.id); } },
+            { libelle: "Exporter (EPUB, PDF)", action: function () { window.location.href = "exporter.html#" + encodeURIComponent(arc.id); } },
+            null,
+            { libelle: "Monter", desactive: !arcPrec, action: async function () {
+                try { await echangerOrdreArcs(arc, arcPrec); await chargerTout(); } catch (err) { signalerErreur(err.message); } } },
+            { libelle: "Descendre", desactive: !arcSuiv, action: async function () {
+                try { await echangerOrdreArcs(arc, arcSuiv); await chargerTout(); } catch (err) { signalerErreur(err.message); } } },
+            { libelle: "Changer de boîte…", action: function () { deplacerArcUI(arc); } },
+            null,
+            { libelle: "Supprimer l'arc…", danger: true, action: async function () {
+                const ok = await demanderConfirmation(
+                    "Supprimer l'arc",
+                    "« " + arc.titre + " » et ses " + pluriel(actes.length, "acte") + " seront supprimés.\n" +
+                    "Les actes resteront récupérables dans la Corbeille, mais pas la fiche de l'arc (titre, synopsis, tags).",
+                    "Supprimer");
+                if (!ok) return;
+                try { await supprimerArc(arc.id); await chargerTout(); } catch (err) { signalerErreur(err.message); }
+            } }
+        ], "Identifiant : " + arc.id));
 
         bloc.appendChild(header);
 
@@ -1315,150 +1327,72 @@
             actes.forEach(acte => liste.appendChild(construireLigneActe(acte)));
         }
 
-        // Bouton "Nouvel acte"
-        const ligneNouvel = document.createElement("div");
-        ligneNouvel.className = "acte-ligne";
-        ligneNouvel.style.justifyContent = "flex-start";
-
         const btnNouvelActe = document.createElement("button");
-        btnNouvelActe.className = "btn small primary";
+        btnNouvelActe.type = "button";
+        btnNouvelActe.className = "nouvel-acte";
         btnNouvelActe.textContent = "+ Nouvel acte";
-        btnNouvelActe.addEventListener("click", async function (e) {
-            e.stopPropagation();
-            const rep = await demanderFormulaire("Nouvel acte dans « " + arc.titre + " »", [
-                { nom: "titre", label: "Titre", requis: true, aide: "Il sera créé en brouillon, et l'éditeur s'ouvrira." }
-            ], "Créer et écrire");
-            if (!rep || !rep.titre) return;
-            const titre = rep.titre;
-            try {
-                const numero = await prochainNumeroActe(arc.id);
-                const nouvelActe = await creerActe({
-                    arc_id: arc.id,
-                    numero: numero,
-                    titre: titre.trim(),
-                    statut: "brouillon",
-                    contenu: ""
-                });
-                // On ouvre directement la page d'édition du nouvel acte
-                window.location.href = "editer-acte.html#" + nouvelActe.id;
-            } catch (err) {
-                signalerErreur(err.message);
-            }
-        });
-        ligneNouvel.appendChild(btnNouvelActe);
-        liste.appendChild(ligneNouvel);
+        btnNouvelActe.addEventListener("click", function (e) { e.stopPropagation(); creerActeUI(arc); });
+        liste.appendChild(btnNouvelActe);
 
-        // Clic n'importe où sur l'en-tête (souris) ou sur la flèche (clavier) : plier/déplier
+        // Clic sur l'en-tête (hors boutons et liens) : plier / déplier
         header.addEventListener("click", function (e) {
-            if (e.target.closest("button, select, a") && e.target !== toggle && !toggle.contains(e.target)) return;
+            if (e.target.closest("button, select, a, .ks-menu") && !toggle.contains(e.target)) return;
             const ouvert = liste.style.display === "block";
             liste.style.display = ouvert ? "none" : "block";
             majBoutonRepli(toggle, !ouvert);
             memoriserArc(arc.id, !ouvert);
         });
-        bloc.dataset.recherche = (arc.titre + " " + arc.id).toLowerCase();
 
         bloc.appendChild(liste);
         return bloc;
     }
 
     function construireLigneActe(acte) {
-        const ligne = document.createElement("div");
-        ligne.className = "acte-ligne";
-
-        // Boutons ↑ / ↓
-        const ordreBtns = document.createElement("div");
-        ordreBtns.className = "ordre-btns";
-
         const actesDeLArc = actesParArc[acte.arc_id] || [];
         const indexActe = actesDeLArc.findIndex(a => a.id === acte.id);
         const actePrec = indexActe > 0 ? actesDeLArc[indexActe - 1] : null;
-        const acteSuiv = indexActe >= 0 && indexActe < actesDeLArc.length - 1
-            ? actesDeLArc[indexActe + 1] : null;
+        const acteSuiv = indexActe >= 0 && indexActe < actesDeLArc.length - 1 ? actesDeLArc[indexActe + 1] : null;
 
-        const btnUp = document.createElement("button");
-        btnUp.className = "ordre-btn";
-        btnUp.textContent = "↑";
-        btnUp.title = "Monter cet acte";
-        btnUp.setAttribute("aria-label", "Monter l'acte " + acte.titre);
-        btnUp.disabled = !actePrec;
-        btnUp.addEventListener("click", async function () {
-            if (!actePrec) return;
-            try {
-                await echangerNumeroActes(acte, actePrec);
-                await chargerTout();
-            } catch (err) { signalerErreur(err.message); }
-        });
-        ordreBtns.appendChild(btnUp);
+        const ligne = document.createElement("div");
+        ligne.className = "acte-ligne";
 
-        const btnDown = document.createElement("button");
-        btnDown.className = "ordre-btn";
-        btnDown.textContent = "↓";
-        btnDown.title = "Descendre cet acte";
-        btnDown.setAttribute("aria-label", "Descendre l'acte " + acte.titre);
-        btnDown.disabled = !acteSuiv;
-        btnDown.addEventListener("click", async function () {
-            if (!acteSuiv) return;
-            try {
-                await echangerNumeroActes(acte, acteSuiv);
-                await chargerTout();
-            } catch (err) { signalerErreur(err.message); }
-        });
-        ordreBtns.appendChild(btnDown);
-
-        ligne.appendChild(ordreBtns);
-
-        const num = document.createElement("div");
+        const num = document.createElement("span");
         num.className = "acte-num";
-        num.textContent = "Acte " + acte.numero;
+        num.textContent = acte.numero;
+        num.setAttribute("aria-label", "Acte " + acte.numero);
         ligne.appendChild(num);
 
-        const titre = document.createElement("div");
+        const titre = document.createElement("a");
         titre.className = "acte-titre";
+        titre.href = "editer-acte.html#" + encodeURIComponent(acte.id);
         titre.textContent = acte.titre;
         ligne.appendChild(titre);
 
-        const idEl = document.createElement("div");
-        idEl.className = "acte-id";
-        idEl.textContent = acte.id;
-        ligne.appendChild(idEl);
+        const mots = document.createElement("span");
+        mots.className = "acte-mots";
+        mots.textContent = pluriel(acte.nb_mots || 0, "mot");
+        ligne.appendChild(mots);
 
-        const motsActe = document.createElement("span");
-        motsActe.className = "acte-mots";
-        motsActe.textContent = pluriel(acte.nb_mots || 0, "mot");
-        ligne.appendChild(motsActe);
+        ligne.appendChild(ligneStatut(acte.statut));
 
-        const statut = document.createElement("span");
-        statut.className = "statut " + acte.statut;
-        statut.textContent = libelleStatut(acte.statut);
-        ligne.appendChild(statut);
-
-        const btnModifier = document.createElement("button");
-        btnModifier.className = "btn small";
-        btnModifier.textContent = "Modifier";
-        btnModifier.addEventListener("click", function (e) {
-            e.stopPropagation();
-            window.location.href = "editer-acte.html#" + acte.id;
-        });
-        ligne.appendChild(btnModifier);
-
-        const btnSuppr = document.createElement("button");
-        btnSuppr.className = "btn small";
-        btnSuppr.textContent = "Supprimer";
-        btnSuppr.addEventListener("click", async function (e) {
-            e.stopPropagation();
-            const ok = await demanderConfirmation(
-                "Supprimer l'acte",
-                "« " + acte.titre + " » sera supprimé. Tu pourras le récupérer dans la Corbeille.",
-                "Supprimer"
-            );
-            if (!ok) return;
-            try {
-                await supprimerActe(acte.id);
-                await chargerTout();
-            } catch (err) { signalerErreur(err.message); }
-        });
-        ligne.appendChild(btnSuppr);
+        ligne.appendChild(creerMenuActions("Actions de l'acte " + acte.titre, [
+            { libelle: "Écrire", action: function () { window.location.href = "editer-acte.html#" + encodeURIComponent(acte.id); } },
+            { libelle: "Lire sur le site", action: function () { window.location.href = "acte.html#" + encodeURIComponent(acte.id); } },
+            null,
+            { libelle: "Monter", desactive: !actePrec, action: async function () {
+                try { await echangerNumeroActes(acte, actePrec); await chargerTout(); } catch (err) { signalerErreur(err.message); } } },
+            { libelle: "Descendre", desactive: !acteSuiv, action: async function () {
+                try { await echangerNumeroActes(acte, acteSuiv); await chargerTout(); } catch (err) { signalerErreur(err.message); } } },
+            null,
+            { libelle: "Supprimer l'acte…", danger: true, action: async function () {
+                const ok = await demanderConfirmation(
+                    "Supprimer l'acte",
+                    "« " + acte.titre + " » sera supprimé. Tu pourras le récupérer dans la Corbeille.",
+                    "Supprimer");
+                if (!ok) return;
+                try { await supprimerActe(acte.id); await chargerTout(); } catch (err) { signalerErreur(err.message); }
+            } }
+        ], "Identifiant : " + acte.id));
 
         return ligne;
     }
