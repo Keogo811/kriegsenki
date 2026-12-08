@@ -24,3 +24,7 @@ migrer_config.py
 
 # Sauvegardes locales (ne pas versionner)
 sauvegardes/
+
+# Cache Python (peut contenir des clés compilées)
+__pycache__/
+*.pyc
