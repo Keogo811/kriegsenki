@@ -3,6 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#1c1624">
+    <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Krieg Senki">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <title>Recherche — Krieg Senki</title>
     <link href="data/admin.css" rel="stylesheet">
     <style>
@@ -118,7 +126,7 @@
                 return resultat(
                     "editer-acte.html#" + encodeURIComponent(a.id),
                     "Acte " + a.numero + " : " + a.titre,
-                    (arc ? arc.titre : a.arc_id) + " · " + a.statut,
+                    (arc ? arc.titre : a.arc_id) + " · " + libelleStatut(a.statut),
                     extraitSurligne(htmlVersTexte(a.contenu), texte, 220)
                 );
             }));
@@ -126,7 +134,7 @@
                 return resultat(
                     "editer-arc.html#" + encodeURIComponent(a.id),
                     a.titre,
-                    a.statut,
+                    libelleStatut(a.statut),
                     extraitSurligne([a.description, a.synopsis].filter(Boolean).join(" — "), texte, 200)
                 );
             }));

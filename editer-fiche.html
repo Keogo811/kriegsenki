@@ -3,6 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#1c1624">
+    <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Krieg Senki">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <title>Fiche — Bible — Krieg Senki</title>
     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
     <link href="data/admin.css" rel="stylesheet">
@@ -64,7 +72,7 @@
         #filtre-arcs { margin-bottom: 8px; }
 
         .mentions a { display: block; padding: 5px 0; color: var(--heading); text-decoration: none; font-size: 14px; border-bottom: 1px solid rgba(168,168,184,0.08); }
-        .mentions a:hover { color: var(--red-bright); }
+        .mentions a:hover { color: #e05a6a; }
         .mentions .meta { color: var(--text-soft); font-size: 12px; font-family: Consolas, monospace; }
 
         .actions-bas { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 30px; }
@@ -275,7 +283,7 @@
                 lien.textContent = titreArc(a.arc_id) + " › Acte " + a.numero + " : " + a.titre + " ";
                 const meta = document.createElement("span");
                 meta.className = "meta";
-                meta.textContent = a.statut;
+                meta.textContent = libelleStatut(a.statut);
                 lien.appendChild(meta);
                 zoneMentions.appendChild(lien);
             });
@@ -351,7 +359,7 @@
 
     btnSupprimer.addEventListener("click", async function () {
         if (!fiche) { window.location.href = "bible.html"; return; }
-        if (!confirm("Supprimer définitivement la fiche « " + fiche.nom + " » ?")) return;
+        if (!await demanderConfirmation("Supprimer la fiche", "« " + fiche.nom + " » sera supprimée définitivement.", "Supprimer")) return;
         try {
             await supprimerFiche(fiche.id);
             modifie = false;

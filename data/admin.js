@@ -261,7 +261,7 @@ function monterNotes(conteneur, options) {
             zone.value = "";
             await rafraichir();
         } catch (err) {
-            alert("Note non enregistrée : " + err.message);
+            signalerErreur("Note non enregistrée : " + err.message);
         } finally {
             bouton.disabled = false;
         }
@@ -302,7 +302,7 @@ function construireNote(note, apresChangement, lienCible) {
         try {
             await modifierNote(note.id, { faite: coche.checked });
             apresChangement();
-        } catch (err) { alert("Erreur : " + err.message); }
+        } catch (err) { signalerErreur(err.message); }
     });
     ligne.appendChild(coche);
 
@@ -336,7 +336,7 @@ function construireNote(note, apresChangement, lienCible) {
         try {
             await modifierNote(note.id, { epinglee: !note.epinglee });
             apresChangement();
-        } catch (err) { alert("Erreur : " + err.message); }
+        } catch (err) { signalerErreur(err.message); }
     });
     actions.appendChild(btnEpingle);
 
@@ -345,12 +345,14 @@ function construireNote(note, apresChangement, lienCible) {
     btnModif.textContent = "✎";
     btnModif.title = "Modifier";
     btnModif.addEventListener("click", async function () {
-        const nouveau = prompt("Modifier la note :", note.contenu);
-        if (nouveau === null || !nouveau.trim() || nouveau === note.contenu) return;
+        const rep = await demanderFormulaire("Modifier la note", [
+            { nom: "contenu", label: "Note", valeur: note.contenu, multiligne: true, requis: true }
+        ], "Enregistrer");
+        if (!rep || !rep.contenu || rep.contenu === note.contenu) return;
         try {
-            await modifierNote(note.id, { contenu: nouveau.trim() });
+            await modifierNote(note.id, { contenu: rep.contenu });
             apresChangement();
-        } catch (err) { alert("Erreur : " + err.message); }
+        } catch (err) { signalerErreur(err.message); }
     });
     actions.appendChild(btnModif);
 
@@ -359,11 +361,11 @@ function construireNote(note, apresChangement, lienCible) {
     btnSuppr.textContent = "×";
     btnSuppr.title = "Supprimer";
     btnSuppr.addEventListener("click", async function () {
-        if (!confirm("Supprimer cette note ?")) return;
+        if (!await demanderConfirmation("Supprimer la note", note.contenu.slice(0, 160), "Supprimer")) return;
         try {
             await supprimerNote(note.id);
             apresChangement();
-        } catch (err) { alert("Erreur : " + err.message); }
+        } catch (err) { signalerErreur(err.message); }
     });
     actions.appendChild(btnSuppr);
 
@@ -396,4 +398,140 @@ function listeDepuisTexte(valeur) {
         .split(",")
         .map(function (s) { return s.trim(); })
         .filter(function (s) { return s.length > 0; });
+}
+
+// ---------- Statuts lisibles ----------
+const LIBELLES_STATUT = { publie: "Publié", redaction: "Rédaction", brouillon: "Brouillon" };
+function libelleStatut(statut) {
+    return LIBELLES_STATUT[statut] || statut || "";
+}
+
+// ---------- Boîtes de dialogue dans la page (remplacent prompt / confirm) ----------
+// Utilisent l'élément <dialog> du navigateur : Échap ferme, le focus reste dedans.
+
+function creerDialogue(titre) {
+    const dlg = document.createElement("dialog");
+    dlg.className = "ks-dialogue";
+    const form = document.createElement("form");
+    form.method = "dialog";
+    const h = document.createElement("h2");
+    h.className = "ks-dialogue-titre";
+    h.id = "ks-dlg-" + Date.now().toString(36);
+    h.textContent = titre;
+    dlg.setAttribute("aria-labelledby", h.id);
+    form.appendChild(h);
+    dlg.appendChild(form);
+    document.body.appendChild(dlg);
+    return { dlg: dlg, form: form };
+}
+
+function boutonsDialogue(form, libelleOk, danger) {
+    const pied = document.createElement("div");
+    pied.className = "ks-dialogue-pied";
+    const annuler = document.createElement("button");
+    annuler.type = "button";
+    annuler.className = "ks-dialogue-btn";
+    annuler.textContent = "Annuler";
+    const ok = document.createElement("button");
+    ok.type = "submit";
+    ok.value = "ok";
+    ok.className = "ks-dialogue-btn principal" + (danger ? " danger" : "");
+    ok.textContent = libelleOk || "Valider";
+    pied.appendChild(annuler);
+    pied.appendChild(ok);
+    form.appendChild(pied);
+    return { annuler: annuler, ok: ok };
+}
+
+// champs : [{ nom, label, valeur, aide, multiligne, requis }]
+// Renvoie un objet { nom: valeur } ou null si annulé.
+function demanderFormulaire(titre, champs, libelleOk) {
+    return new Promise(function (resoudre) {
+        const d = creerDialogue(titre);
+        const entrees = {};
+        champs.forEach(function (c, i) {
+            const label = document.createElement("label");
+            label.className = "ks-dialogue-label";
+            label.textContent = c.label;
+            const id = "ks-champ-" + i + "-" + Date.now().toString(36);
+            label.htmlFor = id;
+            const entree = document.createElement(c.multiligne ? "textarea" : "input");
+            if (!c.multiligne) entree.type = "text";
+            entree.id = id;
+            entree.className = "ks-dialogue-champ";
+            entree.value = c.valeur || "";
+            if (c.requis) entree.required = true;
+            entree.autocomplete = "off";
+            d.form.appendChild(label);
+            d.form.appendChild(entree);
+            if (c.aide) {
+                const aide = document.createElement("span");
+                aide.className = "ks-dialogue-aide";
+                aide.textContent = c.aide;
+                d.form.appendChild(aide);
+            }
+            entrees[c.nom] = entree;
+        });
+        const b = boutonsDialogue(d.form, libelleOk);
+        let resultat = null;
+        b.annuler.addEventListener("click", function () { d.dlg.close(); });
+        d.form.addEventListener("submit", function (e) {
+            // Champs requis vides : le navigateur bloque déjà l'envoi
+            resultat = {};
+            Object.keys(entrees).forEach(function (k) { resultat[k] = entrees[k].value.trim(); });
+        });
+        d.dlg.addEventListener("close", function () {
+            d.dlg.remove();
+            resoudre(resultat);
+        });
+        d.dlg.showModal();
+        const premier = entrees[champs[0].nom];
+        premier.focus();
+        if (premier.select) premier.select();
+    });
+}
+
+// Renvoie true si confirmé
+function demanderConfirmation(titre, message, libelleOk, danger) {
+    return new Promise(function (resoudre) {
+        const d = creerDialogue(titre);
+        if (message) {
+            const p = document.createElement("p");
+            p.className = "ks-dialogue-message";
+            p.textContent = message;
+            d.form.appendChild(p);
+        }
+        const b = boutonsDialogue(d.form, libelleOk || "Confirmer", danger !== false);
+        let confirme = false;
+        b.annuler.addEventListener("click", function () { d.dlg.close(); });
+        d.form.addEventListener("submit", function () { confirme = true; });
+        d.dlg.addEventListener("close", function () {
+            d.dlg.remove();
+            resoudre(confirme);
+        });
+        d.dlg.showModal();
+        b.annuler.focus(); // par sécurité, le bouton par défaut est « Annuler »
+    });
+}
+
+// Message d'erreur simple (remplace alert)
+function signalerErreur(message) {
+    return new Promise(function (resoudre) {
+        const d = creerDialogue("Un problème est survenu");
+        const p = document.createElement("p");
+        p.className = "ks-dialogue-message";
+        p.textContent = message;
+        d.form.appendChild(p);
+        const pied = document.createElement("div");
+        pied.className = "ks-dialogue-pied";
+        const ok = document.createElement("button");
+        ok.type = "submit";
+        ok.className = "ks-dialogue-btn principal";
+        ok.textContent = "OK";
+        pied.appendChild(ok);
+        d.form.appendChild(pied);
+        d.dlg.addEventListener("close", function () { d.dlg.remove(); resoudre(); });
+        d.dlg.showModal();
+        ok.focus();
+    });
 }

@@ -3,6 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#1c1624">
+    <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Krieg Senki">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <title>Corbeille — Krieg Senki</title>
     <link href="data/admin.css" rel="stylesheet">
     <style>
@@ -140,7 +148,8 @@
         }, true));
 
         actions.appendChild(bouton("Effacer", async function () {
-            if (!confirm("Effacer définitivement « " + (v.titre || "cet acte") + " » ? Il ne pourra plus être restauré.")) return;
+            if (!await demanderConfirmation("Effacer définitivement",
+                "« " + (v.titre || "cet acte") + " » ne pourra plus être restauré.", "Effacer")) return;
             try {
                 await oublierVersion(v.id);
                 ligne.remove();

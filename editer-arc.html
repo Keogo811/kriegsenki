@@ -3,6 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#1c1624">
+    <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Krieg Senki">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <title>Éditer un arc — Krieg Senki</title>
     <link href="data/admin.css" rel="stylesheet">
     <style>
@@ -95,7 +103,7 @@
             border-bottom: 1px solid transparent;
             transition: color 0.2s ease, border-bottom-color 0.2s ease;
         }
-        .back-link:hover { color: var(--red-bright); border-bottom-color: var(--red-bright); }
+        .back-link:hover { color: #e05a6a; border-bottom-color: var(--red-bright); }
 
         .topbar-id {
             font-size: 11px;
@@ -131,7 +139,7 @@
             cursor: pointer;
             transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
         }
-        .btn:hover { background: var(--card-hover); border-color: var(--red-bright); color: var(--red-bright); }
+        .btn:hover { background: var(--card-hover); border-color: var(--red-bright); color: #e05a6a; }
         .btn:disabled { opacity: 0.5; cursor: not-allowed; }
         .btn.primary {
             background: rgba(140, 26, 40, 0.2);
@@ -376,9 +384,15 @@
         }
         .annexe-ligne:last-child { border-bottom: none; }
         .annexe-ligne a { color: var(--heading); text-decoration: none; }
-        .annexe-ligne a:hover { color: var(--red-bright); }
+        .annexe-ligne a:hover { color: #e05a6a; }
         .annexe-ligne .meta { color: var(--text-soft); font-size: 12px; font-family: Consolas, monospace; }
         .annexe-total { color: var(--alice); font-size: 14px; margin: 0 0 10px; }
+
+        @media (pointer: coarse) {
+            .btn { min-height: 40px; }
+            .annexe-ligne a { padding: 6px 0; }
+            input, select, textarea { font-size: 16px !important; }
+        }
     </style>
 </head>
 <body>
@@ -926,7 +940,7 @@
                 ligne.appendChild(lien);
                 const meta = document.createElement("span");
                 meta.className = "meta";
-                meta.textContent = pluriel(a.nb_mots || 0, "mot") + " · " + a.statut;
+                meta.textContent = pluriel(a.nb_mots || 0, "mot") + " · " + libelleStatut(a.statut);
                 ligne.appendChild(meta);
                 listeActes.appendChild(ligne);
             });

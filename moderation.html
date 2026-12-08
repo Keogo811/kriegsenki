@@ -3,6 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#1c1624">
+    <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Krieg Senki">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <title>Modération — Krieg Senki</title>
     <link href="data/admin.css" rel="stylesheet">
     <style>
@@ -36,9 +44,9 @@
             letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
             text-decoration: none; transition: 0.2s ease;
         }
-        .btn:hover { background: var(--card-hover); border-color: var(--red-bright); color: var(--red-bright); }
+        .btn:hover { background: var(--card-hover); border-color: var(--red-bright); color: #e05a6a; }
         .btn.small { padding: 5px 10px; font-size: 11px; }
-        .btn.primary { border-color: var(--red); color: var(--red-bright); }
+        .btn.primary { border-color: var(--red); color: #e05a6a; }
         .btn.primary:hover { background: rgba(140, 26, 40, 0.15); }
 
         main { max-width: 900px; margin: 0 auto; padding: 30px 24px 60px; }
@@ -88,9 +96,9 @@
             display: inline-block; padding: 2px 8px; border-radius: 3px;
             font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
         }
-        .statut-badge.en_attente { background: rgba(138, 106, 136, 0.2); color: var(--mauve); }
+        .statut-badge.en_attente { background: rgba(138, 106, 136, 0.2); color: #a888a6; }
         .statut-badge.approuve { background: rgba(160, 184, 208, 0.15); color: var(--alice); }
-        .statut-badge.rejete { background: rgba(140, 26, 40, 0.2); color: var(--red-bright); }
+        .statut-badge.rejete { background: rgba(140, 26, 40, 0.2); color: #e05a6a; }
         
         .vide { text-align: center; color: var(--text-soft); font-style: italic; padding: 40px; }
     </style>
@@ -229,7 +237,7 @@
                 try {
                     await changerStatutCommentaire(comm.id, "approuve");
                     await charger();
-                } catch (err) { alert(err.message); }
+                } catch (err) { signalerErreur(err.message); }
             };
             actions.appendChild(btnApprouver);
         }
@@ -239,11 +247,11 @@
             btnRejeter.className = "btn small";
             btnRejeter.textContent = "Rejeter";
             btnRejeter.onclick = async () => {
-                if (!confirm("Rejeter ce commentaire ? Il ne sera jamais visible.")) return;
+                if (!await demanderConfirmation("Rejeter le commentaire", "Il ne sera jamais visible sur le site.", "Rejeter")) return;
                 try {
                     await changerStatutCommentaire(comm.id, "rejete");
                     await charger();
-                } catch (err) { alert(err.message); }
+                } catch (err) { signalerErreur(err.message); }
             };
             actions.appendChild(btnRejeter);
         }
@@ -269,14 +277,14 @@
         btnEnvoyerRep.textContent = "Enregistrer la réponse";
         btnEnvoyerRep.onclick = async () => {
             const txt = textarea.value.trim();
-            if (!txt) { alert("La réponse ne peut pas être vide."); return; }
+            if (!txt) { signalerErreur("La réponse ne peut pas être vide."); return; }
             btnEnvoyerRep.disabled = true;
             btnEnvoyerRep.textContent = "Envoi…";
             try {
                 await sauvegarderReponseCommentaire(comm.id, txt);
                 await charger();
             } catch (err) {
-                alert(err.message);
+                signalerErreur(err.message);
                 btnEnvoyerRep.disabled = false;
                 btnEnvoyerRep.textContent = "Enregistrer la réponse";
             }
