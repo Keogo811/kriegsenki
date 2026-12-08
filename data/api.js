@@ -380,3 +380,287 @@ async function sauvegarderReponseCommentaire(id, reponse) {
         .eq('id', id);
     if (error) { console.error("Erreur sauvegarderReponseCommentaire :", error); throw error; }
 }
+
+// ============================================================
+// OUTILS D'ÉCRITURE (admin uniquement — tables privées)
+// ============================================================
+
+// --- Vue d'ensemble légère (sans le texte des actes) ---
+
+const COLONNES_ACTE_RESUME = 'id, arc_id, numero, titre, statut, nb_mots, updated_at';
+
+// Supabase renvoie au plus 1000 lignes par requête : on lit page par page
+async function lireToutesLesPages(construireRequete) {
+    const TAILLE = 1000;
+    let resultat = [];
+    for (let debut = 0; ; debut += TAILLE) {
+        const { data, error } = await construireRequete().range(debut, debut + TAILLE - 1);
+        if (error) throw error;
+        resultat = resultat.concat(data);
+        if (data.length < TAILLE) return resultat;
+    }
+}
+
+async function chargerTousActesResume() {
+    try {
+        return await lireToutesLesPages(function () {
+            return sb.from('actes')
+                .select(COLONNES_ACTE_RESUME)
+                .order('numero', { ascending: true })
+                .order('id', { ascending: true });
+        });
+    } catch (error) {
+        console.error("Erreur chargerTousActesResume :", error);
+        throw error;
+    }
+}
+
+async function chargerActesResumeParArc(arcId) {
+    const { data, error } = await sb
+        .from('actes')
+        .select(COLONNES_ACTE_RESUME)
+        .eq('arc_id', arcId)
+        .order('numero', { ascending: true });
+    if (error) { console.error("Erreur chargerActesResumeParArc :", error); throw error; }
+    return data;
+}
+
+async function chargerDerniersActesModifies(nombre) {
+    const { data, error } = await sb
+        .from('actes')
+        .select(COLONNES_ACTE_RESUME)
+        .order('updated_at', { ascending: false, nullsFirst: false })
+        .limit(nombre || 1);
+    if (error) { console.error("Erreur chargerDerniersActesModifies :", error); throw error; }
+    return data;
+}
+
+// --- Statistiques d'écriture ---
+
+async function chargerStatsEcriture(depuisJour) {
+    let requete = sb.from('stats_ecriture').select('*').order('jour', { ascending: true });
+    if (depuisJour) requete = requete.gte('jour', depuisJour);
+    const { data, error } = await requete;
+    if (error) { console.error("Erreur chargerStatsEcriture :", error); throw error; }
+    return data;
+}
+
+// --- Historique des versions ---
+
+async function chargerVersionsActe(acteId) {
+    const { data, error } = await sb
+        .from('versions_actes')
+        .select('id, titre, nb_mots, raison, created_at')
+        .eq('acte_id', acteId)
+        .order('created_at', { ascending: false })
+        .limit(200);
+    if (error) { console.error("Erreur chargerVersionsActe :", error); throw error; }
+    return data;
+}
+
+async function chargerVersion(id) {
+    const { data, error } = await sb
+        .from('versions_actes')
+        .select('*')
+        .eq('id', id)
+        .maybeSingle();
+    if (error) { console.error("Erreur chargerVersion :", error); throw error; }
+    return data;
+}
+
+async function chargerActesSupprimes() {
+    const { data, error } = await sb
+        .from('versions_actes')
+        .select('id, acte_id, arc_id, arc_titre, numero, titre, statut, nb_mots, created_at')
+        .eq('raison', 'suppression')
+        .order('created_at', { ascending: false })
+        .limit(300);
+    if (error) { console.error("Erreur chargerActesSupprimes :", error); throw error; }
+    return data;
+}
+
+async function oublierVersion(id) {
+    const { error } = await sb.from('versions_actes').delete().eq('id', id);
+    if (error) { console.error("Erreur oublierVersion :", error); throw error; }
+}
+
+// Recrée un acte supprimé à partir de sa dernière copie (en brouillon, par sécurité)
+async function restaurerActeSupprime(versionId) {
+    const v = await chargerVersion(versionId);
+    if (!v) throw new Error("Copie introuvable.");
+
+    const arc = await chargerArc(v.arc_id);
+    if (!arc) throw new Error("L'arc d'origine (" + (v.arc_titre || v.arc_id) + ") n'existe plus. Recrée-le avec le même identifiant (" + v.arc_id + ") puis réessaie.");
+
+    const existe = await chargerActe(v.acte_id);
+    const id = existe ? v.acte_id + "-r" + Date.now().toString(36) : v.acte_id;
+
+    const acte = await creerActe({
+        id: id,
+        arc_id: v.arc_id,
+        numero: v.numero || await prochainNumeroActe(v.arc_id),
+        titre: v.titre || "Acte restauré",
+        statut: 'brouillon',
+        contenu: v.contenu || ""
+    });
+    await oublierVersion(versionId);
+    return acte;
+}
+
+// --- Carnet : notes ---
+
+async function chargerNotes(filtre) {
+    let requete = sb.from('notes').select('*');
+    if (filtre && filtre.arcId) requete = requete.eq('arc_id', filtre.arcId);
+    if (filtre && filtre.acteId) requete = requete.eq('acte_id', filtre.acteId);
+    const { data, error } = await requete
+        .order('epinglee', { ascending: false })
+        .order('faite', { ascending: true })
+        .order('created_at', { ascending: false });
+    if (error) { console.error("Erreur chargerNotes :", error); throw error; }
+    return data;
+}
+
+async function creerNote(champs) {
+    const { data, error } = await sb.from('notes').insert(champs).select().single();
+    if (error) { console.error("Erreur creerNote :", error); throw error; }
+    return data;
+}
+
+async function modifierNote(id, champs) {
+    const { data, error } = await sb.from('notes').update(champs).eq('id', id).select().single();
+    if (error) { console.error("Erreur modifierNote :", error); throw error; }
+    return data;
+}
+
+async function supprimerNote(id) {
+    const { error } = await sb.from('notes').delete().eq('id', id);
+    if (error) { console.error("Erreur supprimerNote :", error); throw error; }
+}
+
+// --- Bible de l'univers : fiches ---
+
+async function chargerFiches() {
+    const { data, error } = await sb
+        .from('fiches')
+        .select('id, type, nom, alias, resume, tags, updated_at, fiches_arcs(arc_id)')
+        .order('nom', { ascending: true });
+    if (error) { console.error("Erreur chargerFiches :", error); throw error; }
+    return data;
+}
+
+async function chargerFiche(id) {
+    const { data, error } = await sb
+        .from('fiches')
+        .select('*, fiches_arcs(arc_id)')
+        .eq('id', id)
+        .maybeSingle();
+    if (error) { console.error("Erreur chargerFiche :", error); throw error; }
+    return data;
+}
+
+async function chargerFichesDeArc(arcId) {
+    const { data, error } = await sb
+        .from('fiches_arcs')
+        .select('fiches(id, type, nom, alias, resume)')
+        .eq('arc_id', arcId);
+    if (error) { console.error("Erreur chargerFichesDeArc :", error); throw error; }
+    return (data || []).map(function (l) { return l.fiches; }).filter(Boolean);
+}
+
+async function creerFiche(champs) {
+    const { data, error } = await sb.from('fiches').insert(champs).select().single();
+    if (error) { console.error("Erreur creerFiche :", error); throw error; }
+    return data;
+}
+
+async function modifierFiche(id, champs) {
+    const { data, error } = await sb.from('fiches').update(champs).eq('id', id).select().single();
+    if (error) { console.error("Erreur modifierFiche :", error); throw error; }
+    return data;
+}
+
+async function supprimerFiche(id) {
+    const { error } = await sb.from('fiches').delete().eq('id', id);
+    if (error) { console.error("Erreur supprimerFiche :", error); throw error; }
+}
+
+// Remplace la liste des arcs liés à une fiche
+async function definirArcsDeFiche(ficheId, arcIds) {
+    const { error: errSuppr } = await sb.from('fiches_arcs').delete().eq('fiche_id', ficheId);
+    if (errSuppr) { console.error("Erreur definirArcsDeFiche :", errSuppr); throw errSuppr; }
+    if (!arcIds.length) return;
+    const lignes = arcIds.map(function (arcId) { return { fiche_id: ficheId, arc_id: arcId }; });
+    const { error } = await sb.from('fiches_arcs').insert(lignes);
+    if (error) { console.error("Erreur definirArcsDeFiche :", error); throw error; }
+}
+
+// --- Recherche admin (tout le texte, brouillons compris) ---
+
+function motifRecherche(texte) {
+    // Les caractères spéciaux de PostgREST (virgule, parenthèses) cassent le filtre "or"
+    const propre = texte.trim().replace(/[,()*%"\\]/g, ' ').replace(/\s+/g, ' ').trim();
+    return '%' + propre + '%';
+}
+
+async function rechercherAdmin(texte) {
+    const vide = { arcs: [], actes: [], fiches: [], notes: [] };
+    if (!texte || texte.trim().length < 2) return vide;
+    const q = motifRecherche(texte);
+    const qq = '"' + q + '"'; // entre guillemets pour les filtres "or" (points, deux-points…)
+
+    const [arcs, actes, fiches, notes] = await Promise.all([
+        sb.from('arcs')
+            .select('id, titre, description, synopsis, statut')
+            .or('titre.ilike.' + qq + ',description.ilike.' + qq + ',synopsis.ilike.' + qq + ',lieu.ilike.' + qq)
+            .limit(30),
+        sb.from('actes')
+            .select('id, arc_id, numero, titre, statut, contenu')
+            .or('titre.ilike.' + qq + ',contenu.ilike.' + qq)
+            .order('arc_id').order('numero')
+            .limit(80),
+        sb.from('fiches')
+            .select('id, type, nom, resume, contenu')
+            .or('nom.ilike.' + qq + ',resume.ilike.' + qq + ',contenu.ilike.' + qq)
+            .limit(30),
+        sb.from('notes')
+            .select('id, contenu, arc_id, acte_id, faite')
+            .ilike('contenu', q)
+            .limit(30)
+    ]);
+
+    [arcs, actes, fiches, notes].forEach(function (r) {
+        if (r.error) { console.error("Erreur rechercherAdmin :", r.error); throw r.error; }
+    });
+
+    return { arcs: arcs.data, actes: actes.data, fiches: fiches.data, notes: notes.data };
+}
+
+// --- Export : un arc complet avec le texte de tous ses actes ---
+
+async function chargerArcPourExport(arcId) {
+    const arc = await chargerArc(arcId);
+    if (!arc) return null;
+    const actes = await chargerActesParArcTous(arcId);
+    return { arc: arc, actes: actes };
+}
+
+// Actes dont le texte mentionne un des noms donnés (nom + alias d'une fiche)
+async function chercherMentions(noms) {
+    const propres = noms
+        .map(function (n) { return (n || "").trim(); })
+        .filter(function (n) { return n.length >= 2; })
+        .slice(0, 10);
+    if (!propres.length) return [];
+    const filtre = propres.map(function (n) {
+        return 'contenu.ilike."' + motifRecherche(n) + '"';
+    }).join(',');
+    const { data, error } = await sb
+        .from('actes')
+        .select('id, arc_id, numero, titre, statut')
+        .or(filtre)
+        .order('arc_id').order('numero')
+        .limit(200);
+    if (error) { console.error("Erreur chercherMentions :", error); throw error; }
+    return data;
+}
