@@ -3,6 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#1c1624">
+    <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Krieg Senki">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <title>Éditer — Krieg Senki</title>
 
     <!-- Quill (éditeur visuel) -->
@@ -174,7 +182,7 @@
             border-bottom: 1px solid transparent;
             transition: color 0.2s ease, border-color 0.2s ease;
         }
-        .back-link:hover { color: var(--red-bright); border-bottom-color: var(--red-bright); }
+        .back-link:hover { color: #e05a6a; border-bottom-color: var(--red-bright); }
 
         .topbar-id {
             font-size: 11px;
@@ -210,7 +218,7 @@
             cursor: pointer;
             transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
         }
-        .btn:hover { background: var(--card-hover); border-color: var(--red-bright); color: var(--red-bright); }
+        .btn:hover { background: var(--card-hover); border-color: var(--red-bright); color: #e05a6a; }
         .btn:disabled { opacity: 0.5; cursor: not-allowed; }
         .btn.primary {
             background: rgba(140, 26, 40, 0.2);
@@ -225,7 +233,7 @@
 
         /* ---- Contenu ---- */
         main {
-            max-width: 900px;
+            max-width: var(--largeur-editeur, 900px);
             margin: 0 auto;
             padding: 30px 24px 120px;
             position: relative;
@@ -294,7 +302,7 @@
             border: 1px solid var(--border);
             border-radius: 0 0 4px 4px;
             font-family: Georgia, 'Times New Roman', serif;
-            font-size: 17px;
+            font-size: var(--taille-editeur, 17px);
             color: var(--text);
         }
 
@@ -354,7 +362,7 @@
             border-color: var(--border);
         }
         .ql-snow .ql-picker-item:hover,
-        .ql-snow .ql-picker-item.ql-selected { color: var(--red-bright); }
+        .ql-snow .ql-picker-item.ql-selected { color: #e05a6a; }
         .ql-snow button:hover .ql-stroke,
         .ql-snow button.ql-active .ql-stroke { stroke: var(--red-bright); }
         .ql-snow button:hover .ql-fill,
@@ -441,7 +449,7 @@
             main { padding: 16px 14px 100px; }
             .topbar { padding: 10px 14px; }
             #input-titre { font-size: 18px; padding: 12px 14px; }
-            .ql-editor { padding: 18px 16px; min-height: 380px; font-size: 16px; }
+            .ql-editor { padding: 18px 16px; min-height: 380px; }
             .topbar-id { display: none; }
             .btn { padding: 8px 14px; font-size: 12px; }
         }
@@ -471,8 +479,59 @@
             border-bottom: 1px solid transparent;
             max-width: 48%;
         }
-        .nav-actes a:hover { color: var(--red-bright); border-bottom-color: var(--red-bright); }
+        .nav-actes a:hover { color: #e05a6a; border-bottom-color: var(--red-bright); }
         .nav-actes .suivant { margin-left: auto; text-align: right; }
+
+        /* ---- Réglages d'affichage (même bouton « Aa » que la page de lecture) ---- */
+        .reglages-wrap { position: fixed; bottom: 26px; left: 26px; z-index: 96; font-family: Georgia, serif; }
+        .reglages-btn {
+            width: 50px; height: 50px;
+            border-radius: 50%;
+            background: rgba(30, 24, 38, 0.9);
+            border: 1px solid var(--silver-soft);
+            color: var(--silver);
+            font-size: 20px;
+            font-family: Georgia, serif;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .reglages-btn:hover { border-color: var(--red-bright); color: #e05a6a; }
+        .reglages-panel {
+            position: absolute;
+            bottom: 60px; left: 0;
+            width: 270px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .reglages-panel.visible { display: flex; }
+        .reglage-ligne { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--text); letter-spacing: 1px; text-transform: uppercase; }
+        .reglage-options { display: flex; gap: 4px; flex-wrap: wrap; }
+        .reglage-opt {
+            min-height: 32px;
+            padding: 4px 9px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 3px;
+            cursor: pointer;
+            font-family: Georgia, serif;
+            font-size: 13px;
+        }
+        .reglage-opt:hover { border-color: var(--silver-soft); }
+        .reglage-opt.actif { border-color: var(--red-bright); color: #e05a6a; }
+        body.concentration .reglages-btn { opacity: 0.35; }
+        body.concentration .reglages-btn:hover, body.concentration .reglages-btn:focus-visible { opacity: 1; }
+        @media (max-width: 800px) {
+            .reglages-wrap { bottom: 18px; left: 18px; }
+            .reglages-btn { width: 46px; height: 46px; }
+        }
+        @media (pointer: coarse) { .reglage-opt { min-height: 40px; } }
 
         /* Compteur discret, visible seulement en mode concentration */
         .compteur-flottant {
@@ -516,7 +575,7 @@
             border-bottom-color: var(--border);
         }
 
-        body.concentration main { max-width: 760px; padding-top: 20px; }
+        body.concentration main { max-width: calc(var(--largeur-editeur, 900px) - 140px); padding-top: 20px; }
 
         body.concentration #input-titre {
             background: transparent;
@@ -536,13 +595,18 @@
         body.concentration .ql-toolbar.ql-snow:focus-within { opacity: 1; }
 
         body.concentration .ql-container.ql-snow { border: none; background: transparent; }
-        body.concentration .ql-editor { font-size: 19px; line-height: 1.95; min-height: 75vh; padding: 20px 8px; }
+        body.concentration .ql-editor { font-size: calc(var(--taille-editeur, 17px) + 2px); line-height: 1.95; min-height: 75vh; padding: 20px 8px; }
+
+        @media (pointer: coarse) {
+            .btn, .btn.outil { min-height: 40px; }
+            .nav-actes a { padding: 8px 0; }
+        }
 
         @media (max-width: 700px) {
             .topbar-right { gap: 8px; flex-wrap: wrap; }
             .btn.outil { padding: 6px 9px; font-size: 11px; letter-spacing: 0.5px; }
             body.concentration .topbar { opacity: 0.45; }
-            body.concentration .ql-editor { font-size: 17px; padding: 14px 2px; }
+            body.concentration .ql-editor { font-size: var(--taille-editeur, 17px); padding: 14px 2px; }
             body.concentration #input-titre { font-size: 20px; }
             .nav-actes a { max-width: 100%; }
         }
@@ -730,6 +794,29 @@
 </main>
 
 <div class="compteur-flottant" id="compteur-flottant" aria-hidden="true"></div>
+
+<div class="reglages-wrap">
+    <button class="reglages-btn" id="reglages-btn" type="button" aria-label="Réglages d'affichage" aria-expanded="false" aria-controls="reglages-panel">Aa</button>
+    <div class="reglages-panel" id="reglages-panel" role="group" aria-label="Réglages d'affichage">
+        <div class="reglage-ligne">
+            <span>Taille du texte</span>
+            <div class="reglage-options">
+                <button class="reglage-opt" type="button" data-type="taille" data-val="15px">Petit</button>
+                <button class="reglage-opt" type="button" data-type="taille" data-val="17px">Normal</button>
+                <button class="reglage-opt" type="button" data-type="taille" data-val="19px">Grand</button>
+                <button class="reglage-opt" type="button" data-type="taille" data-val="22px">Très grand</button>
+            </div>
+        </div>
+        <div class="reglage-ligne">
+            <span>Largeur de la colonne</span>
+            <div class="reglage-options">
+                <button class="reglage-opt" type="button" data-type="largeur" data-val="720px">Étroite</button>
+                <button class="reglage-opt" type="button" data-type="largeur" data-val="900px">Normale</button>
+                <button class="reglage-opt" type="button" data-type="largeur" data-val="1120px">Large</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
@@ -939,8 +1026,8 @@
         const btnIgnorer = document.createElement("button");
         btnIgnorer.type = "button";
         btnIgnorer.textContent = "Ignorer";
-        btnIgnorer.addEventListener("click", function () {
-            if (!confirm("Effacer définitivement ce texte non enregistré ?")) return;
+        btnIgnorer.addEventListener("click", async function () {
+            if (!await demanderConfirmation("Ignorer le texte retrouvé", "Ce texte non enregistré sera effacé de cet appareil.", "Effacer")) return;
             effacerLocal(cleBrouillon());
             bandeauBrouillon.innerHTML = "";
         });
@@ -1129,6 +1216,51 @@
         }
     });
 
+    // ============================================================
+    // Réglages d'affichage (taille du texte, largeur), gardés sur l'appareil
+    // ============================================================
+    (function () {
+        const btn = document.getElementById("reglages-btn");
+        const panneau = document.getElementById("reglages-panel");
+        const reglages = Object.assign({ taille: "17px", largeur: "900px" }, lireLocal("ks-editeur-reglages") || {});
+
+        function appliquer() {
+            document.documentElement.style.setProperty("--taille-editeur", reglages.taille);
+            document.documentElement.style.setProperty("--largeur-editeur", reglages.largeur);
+            panneau.querySelectorAll(".reglage-opt").forEach(function (o) {
+                const actif = reglages[o.dataset.type] === o.dataset.val;
+                o.classList.toggle("actif", actif);
+                o.setAttribute("aria-pressed", actif ? "true" : "false");
+            });
+        }
+        function basculer(ouvrir) {
+            panneau.classList.toggle("visible", ouvrir);
+            btn.setAttribute("aria-expanded", ouvrir ? "true" : "false");
+        }
+        btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            basculer(!panneau.classList.contains("visible"));
+        });
+        panneau.addEventListener("click", function (e) {
+            const opt = e.target.closest(".reglage-opt");
+            if (!opt) return;
+            reglages[opt.dataset.type] = opt.dataset.val;
+            ecrireLocal("ks-editeur-reglages", reglages);
+            appliquer();
+        });
+        document.addEventListener("click", function (e) {
+            if (!panneau.contains(e.target) && e.target !== btn) basculer(false);
+        });
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape" && panneau.classList.contains("visible")) {
+                e.stopImmediatePropagation();
+                basculer(false);
+                btn.focus();
+            }
+        }, true);
+        appliquer();
+    })();
+
     if (lireLocal("ks-concentration") === true) {
         document.body.classList.add("concentration");
         btnConcentration.classList.add("actif");
@@ -1211,8 +1343,9 @@
             btn.className = "btn primary";
             btn.style.marginTop = "14px";
             btn.textContent = "Restaurer cette version";
-            btn.addEventListener("click", function () {
-                if (modifie && !confirm("Tu as des changements non enregistrés. Les remplacer par cette version ?")) return;
+            btn.addEventListener("click", async function () {
+                if (modifie && !await demanderConfirmation("Remplacer le texte",
+                    "Tu as des changements non enregistrés. Les remplacer par cette version ?", "Remplacer")) return;
                 inputTitre.value = v.titre || inputTitre.value;
                 quill.clipboard.dangerouslyPasteHTML(texteVersHtml(v.contenu || ""));
                 marquerModifie();
