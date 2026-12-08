@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tableau de bord — Krieg Senki</title>
+    <link href="data/admin.css" rel="stylesheet">
     <style>
         :root {
             --bg: #17131d;
@@ -434,6 +435,131 @@
             .lycoris.s3 { width: 35px; height: 35px; }
             .lycoris.s4 { width: 28px; height: 28px; }
         }
+        /* ============================================================
+           Espace d'écriture (haut du tableau de bord)
+           ============================================================ */
+        .ecriture {
+            display: grid;
+            grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+        .panneau {
+            background: rgba(28, 22, 36, 0.7);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 18px 20px;
+            min-width: 0;
+        }
+        .panneau-titre {
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--silver);
+            margin: 0 0 12px;
+        }
+
+        /* Reprendre l'écriture */
+        .reprendre-principal {
+            display: block;
+            padding: 14px 16px;
+            border: 1px solid var(--red);
+            border-radius: 4px;
+            background: rgba(140, 26, 40, 0.12);
+            text-decoration: none;
+            color: var(--text);
+            transition: background 0.2s ease;
+        }
+        .reprendre-principal:hover { background: rgba(140, 26, 40, 0.22); }
+        .reprendre-arc { font-size: 12px; color: var(--text-soft); letter-spacing: 1px; text-transform: uppercase; }
+        .reprendre-titre { display: block; font-size: 20px; color: #ffd0d6; margin: 2px 0 4px; }
+        .reprendre-meta { font-size: 13px; color: var(--text-soft); font-family: Consolas, monospace; }
+        .recents { margin-top: 10px; }
+        .recents a {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 7px 2px;
+            border-bottom: 1px solid rgba(168, 168, 184, 0.08);
+            color: var(--heading);
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .recents a:hover { color: var(--red-bright); }
+        .recents a span:last-child { color: var(--text-soft); font-size: 12px; font-family: Consolas, monospace; white-space: nowrap; }
+
+        /* Idée rapide */
+        .idee-rapide { display: flex; gap: 8px; margin-top: 16px; }
+        .idee-rapide input {
+            flex: 1 1 auto;
+            min-width: 0;
+            padding: 9px 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text);
+            font-family: Georgia, serif;
+            font-size: 14px;
+        }
+        .idee-rapide input:focus { outline: none; border-color: var(--red); }
+        .idee-rapide-info { font-size: 12px; color: var(--text-soft); margin-top: 6px; min-height: 18px; }
+        .idee-rapide-info a { color: var(--alice); }
+
+        /* Chiffres clés */
+        .chiffres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .chiffre { padding: 10px 12px; border: 1px solid rgba(168, 168, 184, 0.12); border-radius: 4px; }
+        .chiffre-valeur { display: block; font-size: 24px; color: var(--heading); font-family: Georgia, serif; line-height: 1.2; }
+        .chiffre-libelle { font-size: 12px; color: var(--text-soft); }
+
+        /* Histogramme 30 jours (mots nets par jour) */
+        .histo {
+            position: relative;
+            display: flex;
+            align-items: stretch;
+            gap: 2px;
+            height: 70px;
+            margin-top: 14px;
+        }
+        .histo-col {
+            flex: 1 1 0;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            cursor: default;
+        }
+        .histo-barre {
+            width: 100%;
+            min-height: 0;
+            background: var(--red-bright);
+            border-radius: 4px 4px 0 0;
+        }
+        .histo-barre.negatif { background: var(--silver-soft); border-radius: 0 0 4px 4px; }
+        .histo-col:hover .histo-barre { filter: brightness(1.35); }
+        .histo-base { position: absolute; left: 0; right: 0; height: 1px; background: rgba(168, 168, 184, 0.3); pointer-events: none; }
+        .histo-legende { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-soft); font-family: Consolas, monospace; margin-top: 4px; }
+        .histo-bulle {
+            position: absolute;
+            bottom: 100%;
+            transform: translate(-50%, -6px);
+            padding: 4px 8px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            font-size: 12px;
+            color: var(--text);
+            white-space: nowrap;
+            pointer-events: none;
+            display: none;
+            z-index: 5;
+        }
+
+        .mots-arc { font-size: 12px; color: var(--text-soft); font-family: Consolas, monospace; white-space: nowrap; }
+        .acte-mots { font-size: 12px; color: var(--text-soft); font-family: Consolas, monospace; white-space: nowrap; }
+
+        @media (max-width: 800px) {
+            .ecriture { grid-template-columns: minmax(0, 1fr); }
+        }
     </style>
 </head>
 <body>
@@ -476,8 +602,6 @@
     <div class="header-titre">Tableau de bord</div>
     <div class="header-actions">
         <span class="header-user" id="header-user"></span>
-        <a href="moderation.html" class="btn small">Modérer les commentaires</a>
-        <a href="index.html" class="btn small">Voir le site</a>
         <button class="btn small" id="logout-btn">Déconnexion</button>
     </div>
 </header>
@@ -600,6 +724,25 @@
 
 <!-- CONTENU -->
 <main>
+    <section class="ecriture" id="ecriture">
+        <div class="panneau">
+            <p class="panneau-titre">Reprendre l'écriture</p>
+            <div id="reprendre"><p class="message loading">Chargement…</p></div>
+
+            <form class="idee-rapide" id="idee-rapide">
+                <input type="text" id="idee-texte" placeholder="Une idée rapide → carnet" autocomplete="off">
+                <button class="btn small primary" type="submit">Noter</button>
+            </form>
+            <div class="idee-rapide-info" id="idee-info"></div>
+        </div>
+
+        <div class="panneau">
+            <p class="panneau-titre">Écriture</p>
+            <div class="chiffres" id="chiffres"></div>
+            <div id="histo-zone"></div>
+        </div>
+    </section>
+
     <div class="barre-actions">
         <p class="intro">Tous tes arcs et actes. Clique sur un arc pour voir ses actes.</p>
         <button class="btn primary" id="btn-nouvel-arc">+ Nouvel arc</button>
@@ -723,6 +866,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="data/config.js"></script>
 <script src="data/api.js"></script>
+<script src="data/admin.js"></script>
 <script>
     const contenu = document.getElementById("contenu");
     const headerUser = document.getElementById("header-user");
@@ -744,14 +888,16 @@
     async function chargerTout() {
         contenu.innerHTML = '<p class="message loading">Chargement…</p>';
         try {
-            toutesLesBoites = await chargerBoites();
-            tousLesArcs = await chargerArcsTous();
+            // Trois requêtes en parallèle, sans le texte des actes (plus rapide)
+            const resultats = await Promise.all([chargerBoites(), chargerArcsTous(), chargerTousActesResume()]);
+            toutesLesBoites = resultats[0];
+            tousLesArcs = resultats[1];
 
-            // Charger les actes pour chaque arc (en série pour simplicité)
             actesParArc = {};
-            for (const arc of tousLesArcs) {
-            actesParArc[arc.id] = await chargerActesParArcTous(arc.id);
-            }
+            tousLesArcs.forEach(function (arc) { actesParArc[arc.id] = []; });
+            resultats[2].forEach(function (acte) {
+                if (actesParArc[acte.arc_id]) actesParArc[acte.arc_id].push(acte);
+            });
 
             afficherTout();
         } catch (err) {
@@ -966,6 +1112,11 @@
         badge.appendChild(document.createTextNode(actes.length > 1 ? " actes" : " acte"));
         header.appendChild(badge);
 
+        const motsArc = document.createElement("span");
+        motsArc.className = "mots-arc";
+        motsArc.textContent = pluriel(actes.reduce(function (t, a) { return t + (a.nb_mots || 0); }, 0), "mot");
+        header.appendChild(motsArc);
+
         const idEl = document.createElement("div");
         idEl.className = "arc-header-id";
         idEl.textContent = arc.id;
@@ -1149,6 +1300,11 @@
         idEl.textContent = acte.id;
         ligne.appendChild(idEl);
 
+        const motsActe = document.createElement("span");
+        motsActe.className = "acte-mots";
+        motsActe.textContent = pluriel(acte.nb_mots || 0, "mot");
+        ligne.appendChild(motsActe);
+
         const statut = document.createElement("span");
         statut.className = "statut " + acte.statut;
         statut.textContent = acte.statut;
@@ -1253,12 +1409,203 @@
             alert("Erreur : " + err.message);
         }
     }
+    // ============================================================
+    // Espace d'écriture : reprendre, idée rapide, statistiques
+    // ============================================================
+
+    function titreArc(arcId) {
+        const arc = tousLesArcs.find(function (a) { return a.id === arcId; });
+        return arc ? arc.titre : arcId;
+    }
+
+    async function afficherReprendre() {
+        const zone = document.getElementById("reprendre");
+        try {
+            const recents = await chargerDerniersActesModifies(5);
+            zone.innerHTML = "";
+            if (!recents.length) {
+                zone.innerHTML = '<p class="intro">Aucun acte pour l\'instant.</p>';
+                return;
+            }
+            const premier = recents[0];
+            const lien = document.createElement("a");
+            lien.className = "reprendre-principal";
+            lien.href = "editer-acte.html#" + encodeURIComponent(premier.id);
+            const arc = document.createElement("span");
+            arc.className = "reprendre-arc";
+            arc.textContent = titreArc(premier.arc_id) + " · Acte " + premier.numero;
+            const titre = document.createElement("span");
+            titre.className = "reprendre-titre";
+            titre.textContent = premier.titre + " →";
+            const meta = document.createElement("span");
+            meta.className = "reprendre-meta";
+            meta.textContent = "Modifié " + dateRelative(premier.updated_at) + " · " + pluriel(premier.nb_mots || 0, "mot");
+            lien.appendChild(arc);
+            lien.appendChild(titre);
+            lien.appendChild(meta);
+            zone.appendChild(lien);
+
+            if (recents.length > 1) {
+                const liste = document.createElement("div");
+                liste.className = "recents";
+                recents.slice(1).forEach(function (a) {
+                    const l = document.createElement("a");
+                    l.href = "editer-acte.html#" + encodeURIComponent(a.id);
+                    const t = document.createElement("span");
+                    t.textContent = a.titre + " — " + titreArc(a.arc_id);
+                    const d = document.createElement("span");
+                    d.textContent = dateRelative(a.updated_at);
+                    l.appendChild(t);
+                    l.appendChild(d);
+                    liste.appendChild(l);
+                });
+                zone.appendChild(liste);
+            }
+        } catch (err) {
+            zone.textContent = "Erreur : " + err.message;
+        }
+    }
+
+    async function afficherStatistiques() {
+        const chiffres = document.getElementById("chiffres");
+        const histoZone = document.getElementById("histo-zone");
+
+        // Total : déjà chargé avec les actes
+        let total = 0;
+        Object.keys(actesParArc).forEach(function (k) {
+            actesParArc[k].forEach(function (a) { total += a.nb_mots || 0; });
+        });
+
+        const aujourdhui = jourParis();
+        const depuis = new Date();
+        depuis.setDate(depuis.getDate() - 29);
+        const debut = jourParis(depuis);
+
+        let stats = [];
+        try {
+            stats = await chargerStatsEcriture(debut);
+        } catch (err) {
+            console.error(err);
+        }
+        const parJour = {};
+        stats.forEach(function (l) { parJour[l.jour] = l.mots; });
+
+        // 30 derniers jours, du plus ancien au plus récent
+        const jours = [];
+        for (let i = 29; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            const j = jourParis(d);
+            jours.push({ jour: j, mots: parJour[j] || 0 });
+        }
+        const somme = function (liste) { return liste.reduce(function (t, x) { return t + x.mots; }, 0); };
+        const motsAujourdhui = parJour[aujourdhui] || 0;
+        const mots7 = somme(jours.slice(-7));
+        const mots30 = somme(jours);
+
+        chiffres.innerHTML = "";
+        [
+            [formaterNombre(total), "mots au total"],
+            [(motsAujourdhui > 0 ? "+" : "") + formaterNombre(motsAujourdhui), "aujourd'hui"],
+            [(mots7 > 0 ? "+" : "") + formaterNombre(mots7), "ces 7 derniers jours"],
+            [(mots30 > 0 ? "+" : "") + formaterNombre(mots30), "ces 30 derniers jours"]
+        ].forEach(function (c) {
+            const bloc = document.createElement("div");
+            bloc.className = "chiffre";
+            const v = document.createElement("span");
+            v.className = "chiffre-valeur";
+            v.textContent = c[0];
+            const l = document.createElement("span");
+            l.className = "chiffre-libelle";
+            l.textContent = c[1];
+            bloc.appendChild(v);
+            bloc.appendChild(l);
+            chiffres.appendChild(bloc);
+        });
+
+        // Histogramme : mots nets par jour (barre grise = plus de mots supprimés qu'écrits)
+        histoZone.innerHTML = "";
+        const max = Math.max(1, ...jours.map(function (j) { return j.mots; }));
+        const min = Math.min(0, ...jours.map(function (j) { return j.mots; }));
+        const etendue = max - min;
+        const hauteurPositive = (max / etendue) * 100;
+
+        const histo = document.createElement("div");
+        histo.className = "histo";
+        histo.setAttribute("role", "img");
+        histo.setAttribute("aria-label", "Mots écrits par jour sur 30 jours : " + formaterNombre(mots30) + " au total");
+
+        const base = document.createElement("div");
+        base.className = "histo-base";
+        base.style.top = hauteurPositive + "%";
+        histo.appendChild(base);
+
+        const bulle = document.createElement("div");
+        bulle.className = "histo-bulle";
+        histo.appendChild(bulle);
+
+        jours.forEach(function (j) {
+            const col = document.createElement("div");
+            col.className = "histo-col";
+            const haut = document.createElement("div");
+            haut.style.cssText = "height:" + hauteurPositive + "%;display:flex;flex-direction:column;justify-content:flex-end;";
+            const bas = document.createElement("div");
+            bas.style.cssText = "height:" + (100 - hauteurPositive) + "%;";
+            const barre = document.createElement("div");
+            barre.className = "histo-barre" + (j.mots < 0 ? " negatif" : "");
+            barre.style.height = (Math.abs(j.mots) / (j.mots < 0 ? -min : max) * 100) + "%";
+            (j.mots < 0 ? bas : haut).appendChild(barre);
+            col.appendChild(haut);
+            col.appendChild(bas);
+
+            const libelle = new Date(j.jour + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+            col.addEventListener("mouseenter", function () {
+                bulle.textContent = libelle + " : " + (j.mots > 0 ? "+" : "") + pluriel(j.mots, "mot");
+                bulle.style.left = (col.offsetLeft + col.offsetWidth / 2) + "px";
+                bulle.style.display = "block";
+            });
+            col.addEventListener("mouseleave", function () { bulle.style.display = "none"; });
+            col.title = libelle + " : " + (j.mots > 0 ? "+" : "") + pluriel(j.mots, "mot");
+            histo.appendChild(col);
+        });
+        histoZone.appendChild(histo);
+
+        const legende = document.createElement("div");
+        legende.className = "histo-legende";
+        const g = document.createElement("span");
+        g.textContent = "il y a 30 jours";
+        const d = document.createElement("span");
+        d.textContent = "aujourd'hui";
+        legende.appendChild(g);
+        legende.appendChild(d);
+        histoZone.appendChild(legende);
+    }
+
+    document.getElementById("idee-rapide").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const champ = document.getElementById("idee-texte");
+        const info = document.getElementById("idee-info");
+        const texte = champ.value.trim();
+        if (!texte) return;
+        try {
+            await creerNote({ contenu: texte });
+            champ.value = "";
+            info.innerHTML = 'Notée dans le <a href="carnet.html">carnet</a>.';
+            setTimeout(function () { info.textContent = ""; }, 4000);
+        } catch (err) {
+            info.textContent = "Erreur : " + err.message;
+        }
+    });
+
     // ---- Init ----
     (async function init() {
         const user = await verifierAuth();
         if (!user) return;
         headerUser.textContent = user.email;
+        afficherNavAdmin(document.querySelector("header"));
         await chargerTout();
+        afficherReprendre();
+        afficherStatistiques();
     })();
 </script>
 
