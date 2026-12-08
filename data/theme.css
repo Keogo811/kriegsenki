@@ -1,0 +1,236 @@
+/* ============================================================
+   THÈME — Refonte douce (Arc 28)
+   ------------------------------------------------------------
+   Même identité : Georgia, palette nuit / rouge lycoris, décor
+   intact. Ce fichier est chargé EN DERNIER sur chaque page et
+   ne fait qu'adoucir l'interface :
+   - boutons, libellés et menus en minuscules (plus reposant)
+   - coins arrondis, moins de cadres, rouge plein réservé à
+     l'action principale
+   - statuts en point de couleur plutôt qu'en badge
+   Les couleurs du texte restent celles d'origine (pas de blanc vif).
+   ============================================================ */
+
+:root {
+    --ks-rouge-texte: #e05a6a;
+    --ks-trait: rgba(168, 168, 184, 0.14);
+    --ks-trait-fort: rgba(168, 168, 184, 0.26);
+    --ks-surface: #1c1624;
+    --ks-surface-haute: #221b2c;
+    --ks-rayon: 8px;
+    /* Petite lycoris, utilisée comme ornement */
+    --ks-lycoris: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%238c1a28' stroke='%23b01828' stroke-width='1'%3E%3Cpath d='M50,50 C48,38 44,24 40,10 C38,3 42,0 45,4 C50,16 54,32 50,50 Z'/%3E%3Cpath d='M50,50 C60,42 74,32 88,22 C94,18 97,22 93,25 C80,34 64,44 50,50 Z'/%3E%3Cpath d='M50,50 C62,56 78,62 94,66 C100,68 98,72 93,71 C76,68 60,60 50,50 Z'/%3E%3Cpath d='M50,50 C52,62 56,76 60,90 C62,97 58,100 55,96 C50,84 46,68 50,50 Z'/%3E%3Cpath d='M50,50 C40,58 24,64 8,66 C2,68 2,72 8,71 C24,68 40,60 50,50 Z'/%3E%3Cpath d='M50,50 C38,42 24,34 8,25 C2,22 2,26 8,28 C24,36 40,44 50,50 Z'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='2.5' fill='%23e8e0d4'/%3E%3C/svg%3E");
+}
+
+/* ---------- 1. Boutons ---------- */
+
+.btn,
+body.page-admin .btn,
+.ks-dialogue-btn,
+.ks-bandeau button,
+.ks-note-ajout button {
+    text-transform: none !important;
+    letter-spacing: 0.2px !important;
+    border-radius: 6px !important;
+    font-size: 14px;
+    background: transparent;
+    border-color: var(--ks-trait-fort);
+}
+.btn.small,
+body.page-admin .btn.small { font-size: 13px !important; padding: 6px 12px; }
+
+/* Action principale : le seul rouge plein de l'écran */
+.btn.primary,
+body.page-admin .btn.primary,
+.ks-dialogue-btn.principal,
+.ks-bandeau button.principal,
+.ks-note-ajout button {
+    background: #8c1a28 !important;
+    border-color: #8c1a28 !important;
+    color: #f3dde0 !important;
+}
+.btn.primary:hover,
+body.page-admin .btn.primary:hover,
+.ks-dialogue-btn.principal:hover,
+.ks-bandeau button.principal:hover,
+.ks-note-ajout button:hover {
+    background: #9e1e2f !important;
+    border-color: #b01828 !important;
+    color: #fff0f2 !important;
+    box-shadow: 0 0 0 3px rgba(176, 24, 40, 0.15), 0 0 18px rgba(176, 24, 40, 0.22);
+}
+
+/* Bouton discret (texte seul) */
+.btn.discret {
+    border-color: transparent !important;
+    background: transparent !important;
+}
+.btn.discret:hover { background: rgba(168, 168, 184, 0.08) !important; color: var(--heading) !important; }
+
+/* ---------- 2. Libellés, petits titres, liens de retour ---------- */
+
+.champ-titre label,
+.champ-statut label,
+.champ label,
+body.page-admin label.champ-label,
+.ks-notes-titre,
+.ks-dialogue-label,
+.annexe-titre,
+.panneau-titre,
+.groupe-titre,
+.carte-titre,
+.reglage-ligne,
+.filtre-label,
+.commentaire-form label,
+.reponse-admin .label,
+.search-cat {
+    text-transform: none !important;
+    letter-spacing: 0.3px !important;
+    font-size: 13px !important;
+}
+
+.back-link {
+    text-transform: none !important;
+    letter-spacing: 0.3px !important;
+    font-size: 15px !important;
+}
+
+.header-titre,
+body.page-admin .header-titre,
+.ks-tiroir-titre,
+.ks-dialogue-titre {
+    text-transform: none !important;
+    letter-spacing: 0.5px !important;
+    font-size: 19px !important;
+}
+
+/* ---------- 3. Onglets (navigation admin, filtres) : trait plutôt que bulle ---------- */
+
+.ks-nav { gap: 2px; padding: 0 18px; }
+.ks-nav a {
+    border-radius: 0 !important;
+    border: 0 !important;
+    border-bottom: 2px solid transparent !important;
+    padding: 12px 12px 10px !important;
+    font-size: 14px;
+    background: transparent !important;
+}
+.ks-nav a:hover { color: var(--heading); border-bottom-color: var(--ks-trait-fort) !important; }
+.ks-nav a.actif { color: var(--heading) !important; border-bottom-color: #b01828 !important; }
+
+body.page-admin .filtres { gap: 4px; border-bottom: 1px solid var(--ks-trait); }
+body.page-admin .filtres button {
+    border: 0 !important;
+    border-radius: 0 !important;
+    border-bottom: 2px solid transparent !important;
+    background: transparent !important;
+    padding: 8px 12px 9px;
+    margin-bottom: -1px;
+    font-size: 14px;
+}
+body.page-admin .filtres button.actif { color: var(--heading) !important; border-bottom-color: #b01828 !important; }
+
+/* ---------- 4. Statuts : un point de couleur et un mot ---------- */
+
+.statut,
+.statut-badge {
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    background: none !important;
+    padding: 0 !important;
+    font-size: 13px !important;
+    white-space: nowrap;
+}
+.statut::before,
+.statut-badge::before { content: "● "; font-size: 11px; vertical-align: 1px; }
+
+/* ---------- 5. Cartes et champs : moins de cadres ---------- */
+
+body.page-admin .carte,
+.ks-liste-item {
+    border-color: transparent;
+    background: var(--ks-surface);
+    border-radius: var(--ks-rayon);
+}
+.ks-liste-item:hover { border-color: var(--ks-trait-fort); }
+
+body.page-admin input[type=text],
+body.page-admin input[type=search],
+body.page-admin select,
+body.page-admin textarea,
+.ks-dialogue-champ,
+.ks-note-ajout textarea { border-radius: 6px; }
+
+.ks-dialogue { border-radius: 10px; }
+.ks-note { border-radius: 6px; }
+
+/* ---------- 6. Ornement ---------- */
+
+/* Petite lycoris centrée entre deux traits : séparateur de section */
+.ks-ornement {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 34px auto;
+    max-width: 260px;
+}
+.ks-ornement::before,
+.ks-ornement::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(168, 168, 184, 0.35), transparent);
+}
+.ks-ornement span {
+    width: 22px;
+    height: 22px;
+    background: var(--ks-lycoris) center / contain no-repeat;
+    filter: drop-shadow(0 0 5px rgba(140, 26, 40, 0.45));
+}
+
+/* ---------- 7. Site public ---------- */
+
+#nav-public .nav-links a {
+    text-transform: none !important;
+    letter-spacing: 0.4px !important;
+    font-size: 14px !important;
+}
+
+.acte-contexte,
+.arc-meta,
+.subtitle {
+    text-transform: none !important;
+    letter-spacing: 0.4px !important;
+}
+
+/* Précédent / suivant : de simples liens, plus de boîtes */
+.nav-link {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 6px 0 !important;
+}
+.nav-link:hover .nav-titre { color: var(--ks-rouge-texte); }
+.nav-label {
+    text-transform: none !important;
+    letter-spacing: 0.3px !important;
+    font-size: 13px !important;
+}
+.nav-titre { font-size: 17px !important; font-style: normal !important; }
+
+.acte-statut,
+.arc-meta .status {
+    text-transform: none !important;
+    letter-spacing: 0.3px !important;
+}
+
+.commentaires-titre,
+.section-title,
+.synopsis-titre {
+    text-transform: none !important;
+    letter-spacing: 0.6px !important;
+}
+.commentaire-item { border-radius: var(--ks-rayon) !important; border-left-width: 1px !important; }
+
+/* Onglets admin : gris doux, pas bleu */
+body.page-admin .ks-nav a, .ks-nav a { color: var(--text-soft, #8a8088); text-decoration: none; }
+body.page-admin .ks-nav a.actif { color: var(--heading, #c8bcb4); }

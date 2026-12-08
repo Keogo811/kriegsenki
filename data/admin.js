@@ -61,7 +61,49 @@ function afficherNavAdmin(apresElement) {
     } else {
         document.body.insertBefore(nav, document.body.firstChild);
     }
+    // Les pages admin « simples » reçoivent le bandeau miroir du site
+    if (document.body.classList.contains("page-admin")) {
+        nav.parentNode.insertBefore(creerBandeauMiroir(), nav.nextSibling);
+    }
     return nav;
+}
+
+// Bandeau décoratif : fêlure de miroir, éclats et lycoris (même univers que le tableau de bord)
+function creerBandeauMiroir() {
+    const NS = "http://www.w3.org/2000/svg";
+    const div = document.createElement("div");
+    div.className = "ks-bandeau-miroir";
+    div.setAttribute("aria-hidden", "true");
+    const petales = [
+        "M50,50 C48,38 44,24 40,10 C38,3 42,0 45,4 C50,16 54,32 50,50 Z",
+        "M50,50 C60,42 74,32 88,22 C94,18 97,22 93,25 C80,34 64,44 50,50 Z",
+        "M50,50 C62,56 78,62 94,66 C100,68 98,72 93,71 C76,68 60,60 50,50 Z",
+        "M50,50 C52,62 56,76 60,90 C62,97 58,100 55,96 C50,84 46,68 50,50 Z",
+        "M50,50 C40,58 24,64 8,66 C2,68 2,72 8,71 C24,68 40,60 50,50 Z",
+        "M50,50 C38,42 24,34 8,25 C2,22 2,26 8,28 C24,36 40,44 50,50 Z"
+    ];
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 1200 90");
+    svg.setAttribute("preserveAspectRatio", "xMidYMin slice");
+    svg.innerHTML =
+        '<defs><linearGradient id="ksFond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0a12"/><stop offset="1" stop-color="#17131d" stop-opacity="0"/></linearGradient>' +
+        '<linearGradient id="ksEclat" x1="0" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="#e8e8f4" stop-opacity="0.95"/><stop offset="0.5" stop-color="#a8a8b8" stop-opacity="0.55"/><stop offset="1" stop-color="#4a4258" stop-opacity="0.9"/></linearGradient>' +
+        '<g id="ksFleur"><g fill="#8c1a28" fill-opacity="0.9" stroke="#b01828" stroke-width="0.6">' +
+        petales.map(function (d) { return '<path d="' + d + '"/>'; }).join("") +
+        '</g><circle cx="50" cy="50" r="2" fill="#e8e0d4"/></g></defs>' +
+        '<rect width="1200" height="90" fill="url(#ksFond)"/>' +
+        '<polyline points="0,8 60,22 118,14 176,34 232,20 300,38 352,24 410,30 470,12 530,30 590,22 650,40 712,26 770,34 830,16 890,32 950,24 1010,38 1068,20 1130,30 1200,14" fill="none" stroke="#c8c8d4" stroke-opacity="0.75" stroke-width="1"/>' +
+        '<polyline points="176,34 190,52 214,58" fill="none" stroke="#a8a8b8" stroke-opacity="0.45" stroke-width="0.6"/>' +
+        '<polyline points="650,40 660,60 690,66" fill="none" stroke="#a8a8b8" stroke-opacity="0.45" stroke-width="0.6"/>' +
+        '<polyline points="1010,38 1018,56" fill="none" stroke="#a8a8b8" stroke-opacity="0.45" stroke-width="0.6"/>' +
+        [[70, 6, 0.62], [300, 26, 0.36], [520, 4, 0.5], [760, 24, 0.4], [960, 2, 0.6], [1140, 22, 0.34]].map(function (f) {
+            return '<use href="#ksFleur" transform="translate(' + f[0] + ' ' + f[1] + ') scale(' + f[2] + ')"/>';
+        }).join("") +
+        [[232, 16, 0.12], [470, 8, 0.1], [830, 12, 0.13], [1068, 16, 0.1]].map(function (e) {
+            return '<polygon transform="translate(' + e[0] + ' ' + e[1] + ') scale(' + e[2] + ')" points="50,6 84,34 68,86 22,72 14,26" fill="url(#ksEclat)" stroke="#e8e8f4" stroke-opacity="0.8" stroke-width="4"/>';
+        }).join("");
+    div.appendChild(svg);
+    return div;
 }
 
 // ---------- Texte ----------
@@ -455,8 +497,17 @@ function demanderFormulaire(titre, champs, libelleOk) {
             label.textContent = c.label;
             const id = "ks-champ-" + i + "-" + Date.now().toString(36);
             label.htmlFor = id;
-            const entree = document.createElement(c.multiligne ? "textarea" : "input");
-            if (!c.multiligne) entree.type = "text";
+            const entree = document.createElement(c.options ? "select" : (c.multiligne ? "textarea" : "input"));
+            if (c.options) {
+                c.options.forEach(function (o) {
+                    const opt = document.createElement("option");
+                    opt.value = o.valeur;
+                    opt.textContent = o.libelle;
+                    entree.appendChild(opt);
+                });
+            } else if (!c.multiligne) {
+                entree.type = "text";
+            }
             entree.id = id;
             entree.className = "ks-dialogue-champ";
             entree.value = c.valeur || "";
@@ -487,7 +538,7 @@ function demanderFormulaire(titre, champs, libelleOk) {
         d.dlg.showModal();
         const premier = entrees[champs[0].nom];
         premier.focus();
-        if (premier.select) premier.select();
+        if (premier.select && premier.tagName !== "SELECT") premier.select();
     });
 }
 
@@ -534,4 +585,101 @@ function signalerErreur(message) {
         d.dlg.showModal();
         ok.focus();
     });
+}
+
+
+// ---------- Menu d'actions « ⋯ » ----------
+// actions : [{ libelle, action, danger, desactive }] ; null = séparateur
+// note : petit texte affiché en bas du menu (ex. l'identifiant)
+let menuOuvert = null;
+
+function fermerMenuOuvert() {
+    if (!menuOuvert) return;
+    menuOuvert.liste.hidden = true;
+    menuOuvert.bouton.setAttribute("aria-expanded", "false");
+    menuOuvert = null;
+}
+
+document.addEventListener("click", function (e) {
+    if (menuOuvert && !menuOuvert.racine.contains(e.target)) fermerMenuOuvert();
+});
+document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && menuOuvert) {
+        const b = menuOuvert.bouton;
+        fermerMenuOuvert();
+        b.focus();
+    }
+});
+
+function creerMenuActions(libelle, actions, note) {
+    const racine = document.createElement("div");
+    racine.className = "ks-menu";
+
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = "ks-menu-bouton";
+    bouton.textContent = "⋯";
+    bouton.setAttribute("aria-label", libelle);
+    bouton.setAttribute("aria-haspopup", "true");
+    bouton.setAttribute("aria-expanded", "false");
+    racine.appendChild(bouton);
+
+    const liste = document.createElement("div");
+    liste.className = "ks-menu-liste";
+    liste.setAttribute("role", "menu");
+    liste.hidden = true;
+    racine.appendChild(liste);
+
+    actions.forEach(function (a) {
+        if (!a) {
+            const sep = document.createElement("div");
+            sep.className = "ks-menu-sep";
+            liste.appendChild(sep);
+            return;
+        }
+        const item = document.createElement("button");
+        item.type = "button";
+        item.setAttribute("role", "menuitem");
+        item.className = "ks-menu-item" + (a.danger ? " danger" : "");
+        item.textContent = a.libelle;
+        item.disabled = !!a.desactive;
+        item.addEventListener("click", function (e) {
+            e.stopPropagation();
+            fermerMenuOuvert();
+            a.action();
+        });
+        liste.appendChild(item);
+    });
+    if (note) {
+        const n = document.createElement("div");
+        n.className = "ks-menu-note";
+        n.textContent = note;
+        liste.appendChild(n);
+    }
+
+    bouton.addEventListener("click", function (e) {
+        e.stopPropagation();
+        const ouvrir = liste.hidden;
+        fermerMenuOuvert();
+        if (!ouvrir) return;
+        liste.hidden = false;
+        bouton.setAttribute("aria-expanded", "true");
+        // S'ouvre vers le haut s'il n'y a pas la place en dessous
+        const r = bouton.getBoundingClientRect();
+        liste.classList.toggle("vers-haut", window.innerHeight - r.bottom < liste.offsetHeight + 16);
+        menuOuvert = { racine: racine, liste: liste, bouton: bouton };
+        const premier = liste.querySelector(".ks-menu-item:not(:disabled)");
+        if (premier) premier.focus();
+    });
+
+    // Flèches haut / bas pour parcourir le menu au clavier
+    liste.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+        e.preventDefault();
+        const items = Array.from(liste.querySelectorAll(".ks-menu-item:not(:disabled)"));
+        const i = items.indexOf(document.activeElement);
+        const suivant = e.key === "ArrowDown" ? items[(i + 1) % items.length] : items[(i - 1 + items.length) % items.length];
+        if (suivant) suivant.focus();
+    });
+    return racine;
 }
