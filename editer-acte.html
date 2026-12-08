@@ -610,7 +610,130 @@
             body.concentration #input-titre { font-size: 20px; }
             .nav-actes a { max-width: 100%; }
         }
+        /* ============================================================
+           Refonte douce (Arc 29) : écrire sans cadres autour du texte.
+           Les lycoris, étoiles et éclats des côtés ne changent pas.
+           ============================================================ */
+        .visuellement-cache {
+            position: absolute !important;
+            width: 1px; height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        .topbar { padding: 8px 18px; gap: 10px; }
+        .topbar-left { gap: 10px; min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; }
+        .back-link {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 36px; height: 36px;
+            border-radius: 6px;
+            border: 0 !important;
+            font-size: 18px !important;
+            color: var(--text) !important;
+        }
+        .back-link:hover { background: rgba(168, 168, 184, 0.08); }
+        .fil { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: 15px; white-space: nowrap; overflow: hidden; }
+        .fil a { color: var(--text-soft); text-decoration: none; overflow: hidden; text-overflow: ellipsis; }
+        .fil a:hover { color: #e05a6a; }
+        .fil-sep { color: var(--silver-soft); }
+        .fil-ici { color: var(--heading); }
+        .topbar-id { display: none; }
+
+        .topbar-right { gap: 8px; }
+        .outils { display: flex; gap: 2px; }
+        .btn.outil { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; font-size: 14px; color: var(--text); }
+        .btn.outil.actif { color: #f0b0b8 !important; background: rgba(140, 26, 40, 0.18) !important; }
+        .ico-aa { font-family: Georgia, serif; font-size: 14px; line-height: 16px; }
+        #btn-affichage { display: none; } /* sur ordinateur : le bouton rond « Aa » suffit */
+        .save-status { font-size: 13px; margin-right: 4px; }
+
+        #input-titre {
+            background: transparent;
+            border: 0;
+            border-bottom: 1px solid transparent;
+            border-radius: 0;
+            padding: 6px 0 8px;
+            font-size: 32px;
+            letter-spacing: 0.4px;
+            transition: border-color 0.2s ease;
+        }
+        #input-titre:hover { border-bottom-color: rgba(168, 168, 184, 0.15); }
+        #input-titre:focus { border-bottom-color: rgba(176, 24, 40, 0.6); }
+        .champ-titre { margin-bottom: 8px; }
+
+        .champ-statut { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 26px; font-size: 14px; color: var(--text-soft); }
+        #select-statut {
+            padding: 5px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(168, 168, 184, 0.22);
+            background: var(--card-bg);
+            font-size: 14px;
+        }
+        #select-statut[data-statut="publie"] { color: var(--alice); }
+        #select-statut[data-statut="redaction"] { color: #b89ab6; }
+        #select-statut[data-statut="brouillon"] { color: var(--text-soft); }
+        .champ-statut .compteur-mots { color: var(--silver); }
+        .champ-statut .session { color: var(--alice); }
+
+        .ql-toolbar.ql-snow {
+            background: rgba(23, 19, 29, 0.94);
+            border: 0;
+            border-bottom: 1px solid rgba(168, 168, 184, 0.14);
+            border-radius: 0;
+            padding: 6px 0;
+        }
+        .ql-container.ql-snow { background: transparent; border: 0; }
+        .ql-editor { padding: 24px 0; }
+
+        .pied-info { font-family: Georgia, serif; font-size: 13px; padding: 4px 0; }
+        .nav-actes { margin-top: 0; }
+
+        .notes-repli { margin-top: 26px; border-top: 1px solid rgba(168, 168, 184, 0.12); padding-top: 12px; }
+        .notes-repli summary { cursor: pointer; color: var(--silver); font-size: 15px; padding: 6px 0; list-style: none; }
+        .notes-repli summary::-webkit-details-marker { display: none; }
+        .notes-repli summary::before { content: "▸"; display: inline-block; width: 18px; color: var(--text-soft); transition: transform 0.2s ease; }
+        .notes-repli[open] summary::before { transform: rotate(90deg); }
+        .notes-repli summary:hover { color: var(--heading); }
+        .notes-repli-aide { color: var(--text-soft); font-size: 13px; }
+
+        /* Téléphone : les outils passent dans une barre en bas, à portée du pouce */
+        @media (max-width: 700px) {
+            .topbar { flex-wrap: nowrap; padding: 6px 10px 6px 4px; }
+            .fil { font-size: 13px; }
+            .save-status { display: none; }
+            .outils {
+                position: fixed;
+                left: 0; right: 0; bottom: 0;
+                z-index: 120;
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 0;
+                padding-bottom: env(safe-area-inset-bottom);
+                background: var(--card-bg);
+                border-top: 1px solid rgba(168, 168, 184, 0.16);
+            }
+            .btn.outil {
+                flex-direction: column;
+                gap: 2px;
+                min-height: 58px;
+                border-radius: 0 !important;
+                font-size: 11px !important;
+                padding: 6px 2px !important;
+            }
+            .btn.outil svg { width: 20px; height: 20px; }
+            .ico-aa { font-size: 17px; line-height: 20px; }
+            #btn-affichage { display: inline-flex; }
+            .reglages-btn { display: none; }
+            .reglages-wrap { left: 10px; bottom: 76px; }
+            .reglages-panel { bottom: 0; }
+            main { padding-bottom: 110px; }
+            .compteur-flottant { bottom: 74px; }
+            #input-titre { font-size: 24px !important; }
+            body.concentration .outils { opacity: 0.55; }
+        }
     </style>
+    <link href="data/theme.css" rel="stylesheet">
 </head>
 <body>
 
@@ -744,14 +867,18 @@
 <!-- BARRE SUPÉRIEURE -->
 <div class="topbar">
     <div class="topbar-left">
-        <a href="dashboard.html" class="back-link" id="back-link">← Tableau de bord</a>
+        <a href="dashboard.html" class="back-link" id="back-link" aria-label="Retour au tableau de bord" title="Tableau de bord">←</a>
+        <nav class="fil" id="fil" aria-label="Emplacement"><a href="dashboard.html" id="fil-arc">Tableau de bord</a></nav>
         <span class="topbar-id" id="topbar-id"></span>
     </div>
     <div class="topbar-right">
         <span class="save-status" id="save-status"></span>
-        <button class="btn outil" id="btn-bible" type="button" title="Consulter la bible de l'univers">Bible</button>
-        <button class="btn outil" id="btn-historique" type="button" title="Versions précédentes de cet acte">Historique</button>
-        <button class="btn outil" id="btn-concentration" type="button" title="Masquer tout sauf le texte (Échap pour sortir)">Concentration</button>
+        <div class="outils" role="toolbar" aria-label="Outils d'écriture">
+            <button class="btn outil discret" id="btn-bible" type="button" title="Consulter la bible de l'univers"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 4v12"/></svg><span>Bible</span></button>
+            <button class="btn outil discret" id="btn-historique" type="button" title="Versions précédentes de cet acte"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Historique</span></button>
+            <button class="btn outil discret" id="btn-affichage" type="button" title="Taille du texte, largeur" aria-controls="reglages-panel"><span class="ico-aa" aria-hidden="true">Aa</span><span>Affichage</span></button>
+            <button class="btn outil discret" id="btn-concentration" type="button" title="Masquer tout sauf le texte (Échap pour sortir)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Concentration</span></button>
+        </div>
         <button class="btn primary" id="btn-save">Enregistrer</button>
     </div>
 </div>
@@ -761,17 +888,19 @@
     <div id="bandeau-brouillon"></div>
 
     <div class="champ-titre">
-        <label for="input-titre">Titre</label>
+        <label for="input-titre" class="visuellement-cache">Titre</label>
         <input type="text" id="input-titre" placeholder="Titre de l'acte">
     </div>
 
     <div class="champ-statut">
-        <label for="select-statut">Statut</label>
+        <label for="select-statut" class="visuellement-cache">Statut</label>
         <select id="select-statut">
-            <option value="publie">Publié</option>
-            <option value="redaction">Rédaction</option>
-            <option value="brouillon">Brouillon</option>
+            <option value="publie">● Publié</option>
+            <option value="redaction">● Rédaction</option>
+            <option value="brouillon">● Brouillon</option>
         </select>
+        <span class="compteur-mots" id="compteur-mots">0 mot</span>
+        <span class="session" id="compteur-session"></span>
     </div>
 
     <div class="editor-wrap">
@@ -779,18 +908,19 @@
     </div>
 
     <div class="pied-info">
-        <span>
-            <span class="compteur-mots" id="compteur-mots">0 mot</span>
-            · <span id="compteur">0 caractère</span>
-            <span class="session" id="compteur-session"></span>
-        </span>
+        <span id="compteur">0 caractère</span>
         <span id="derniere-maj"></span>
     </div>
 
+    <div class="ks-ornement" aria-hidden="true"><span></span></div>
+
     <div class="nav-actes" id="nav-actes"></div>
 
-    <div id="notes-acte"></div>
-    <div id="notes-arc"></div>
+    <details class="notes-repli" id="notes-repli">
+        <summary>Notes d'auteur <span class="notes-repli-aide">(privées)</span></summary>
+        <div id="notes-acte"></div>
+        <div id="notes-arc"></div>
+    </details>
 </main>
 
 <div class="compteur-flottant" id="compteur-flottant" aria-hidden="true"></div>
@@ -941,6 +1071,7 @@
 
     inputTitre.addEventListener("input", marquerModifie);
     selectStatut.addEventListener("change", marquerModifie);
+    selectStatut.addEventListener("change", function () { selectStatut.dataset.statut = selectStatut.value; });
     quill.on('text-change', function () {
         marquerModifie();
         majCompteurs();
@@ -1057,6 +1188,8 @@
             acteEnCours = acte;
             inputTitre.value = acte.titre || "";
             selectStatut.value = acte.statut || "brouillon";
+            selectStatut.dataset.statut = selectStatut.value;
+            afficherFil(acte);
             topbarId.textContent = acte.id;
             document.title = (acte.titre || "Acte") + " — Éditer — Krieg Senki";
 
@@ -1091,6 +1224,41 @@
         }
     }
 
+    // Fil d'Ariane : Arc / Acte n
+    async function afficherFil(acte) {
+        const fil = document.getElementById("fil");
+        try {
+            const arc = await chargerArc(acte.arc_id);
+            fil.innerHTML = "";
+            const lien = document.createElement("a");
+            lien.href = "editer-arc.html#" + encodeURIComponent(acte.arc_id);
+            lien.textContent = arc ? arc.titre : acte.arc_id;
+            fil.appendChild(lien);
+            const sep = document.createElement("span");
+            sep.className = "fil-sep";
+            sep.setAttribute("aria-hidden", "true");
+            sep.textContent = "/";
+            fil.appendChild(sep);
+            const ici = document.createElement("span");
+            ici.className = "fil-ici";
+            ici.setAttribute("aria-current", "page");
+            ici.textContent = "Acte " + acte.numero;
+            fil.appendChild(ici);
+        } catch (err) { console.error(err); }
+    }
+
+    // Notes repliées : on se souvient si tu les as ouvertes
+    (function () {
+        const repli = document.getElementById("notes-repli");
+        if (lireLocal("ks-notes-ouvertes") === true) repli.open = true;
+        repli.addEventListener("toggle", function () { ecrireLocal("ks-notes-ouvertes", repli.open); });
+    })();
+
+    // "Acte 3 : Titre", sans doubler "Acte" si le titre le contient déjà
+    function nomActe(a) {
+        return /^\s*acte\b/i.test(a.titre) ? a.titre : "Acte " + a.numero + " : " + a.titre;
+    }
+
     async function chargerNavigationActes() {
         try {
             const actes = await chargerActesResumeParArc(acteEnCours.arc_id);
@@ -1099,14 +1267,14 @@
             if (idx > 0) {
                 const a = document.createElement("a");
                 a.href = "editer-acte.html#" + encodeURIComponent(actes[idx - 1].id);
-                a.textContent = "← Acte " + actes[idx - 1].numero + " : " + actes[idx - 1].titre;
+                a.textContent = "← " + nomActe(actes[idx - 1]);
                 navActes.appendChild(a);
             }
             if (idx >= 0 && idx < actes.length - 1) {
                 const a = document.createElement("a");
                 a.className = "suivant";
                 a.href = "editer-acte.html#" + encodeURIComponent(actes[idx + 1].id);
-                a.textContent = "Acte " + actes[idx + 1].numero + " : " + actes[idx + 1].titre + " →";
+                a.textContent = nomActe(actes[idx + 1]) + " →";
                 navActes.appendChild(a);
             }
         } catch (err) {
@@ -1183,7 +1351,7 @@
     function basculerConcentration(actif) {
         document.body.classList.toggle("concentration", actif);
         btnConcentration.classList.toggle("actif", actif);
-        btnConcentration.textContent = actif ? "Quitter" : "Concentration";
+        btnConcentration.querySelector("span").textContent = actif ? "Quitter" : "Concentration";
         ecrireLocal("ks-concentration", actif);
         try {
             if (actif && document.documentElement.requestFullscreen && window.matchMedia("(min-width: 800px)").matches) {
@@ -1241,6 +1409,11 @@
             e.stopPropagation();
             basculer(!panneau.classList.contains("visible"));
         });
+        // Le bouton « Affichage » de la barre d'outils ouvre le même panneau
+        document.getElementById("btn-affichage").addEventListener("click", function (e) {
+            e.stopPropagation();
+            basculer(!panneau.classList.contains("visible"));
+        });
         panneau.addEventListener("click", function (e) {
             const opt = e.target.closest(".reglage-opt");
             if (!opt) return;
@@ -1249,7 +1422,7 @@
             appliquer();
         });
         document.addEventListener("click", function (e) {
-            if (!panneau.contains(e.target) && e.target !== btn) basculer(false);
+            if (!panneau.contains(e.target) && e.target !== btn && !document.getElementById("btn-affichage").contains(e.target)) basculer(false);
         });
         document.addEventListener("keydown", function (e) {
             if (e.key === "Escape" && panneau.classList.contains("visible")) {
@@ -1264,7 +1437,7 @@
     if (lireLocal("ks-concentration") === true) {
         document.body.classList.add("concentration");
         btnConcentration.classList.add("actif");
-        btnConcentration.textContent = "Quitter";
+        btnConcentration.querySelector("span").textContent = "Quitter";
     }
 
     // ============================================================
