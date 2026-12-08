@@ -13,9 +13,10 @@ import json
 import urllib.request
 import urllib.error
 from datetime import datetime
-from migrer_config import SUPABASE_URL, SUPABASE_SERVICE_KEY
+from chemins import DOSSIER_SAUVEGARDES, charger_config
 
-DOSSIER_SAUVEGARDES = "sauvegardes"
+SUPABASE_URL, SUPABASE_SERVICE_KEY = charger_config()
+
 TAILLE_PAGE = 1000
 
 # (nom de la table, colonne qui sert à trier de façon stable)

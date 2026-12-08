@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="manifest" href="../manifest.webmanifest">
     <meta name="theme-color" content="#1c1624">
-    <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+    <link rel="icon" href="../assets/icones/icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="../assets/icones/apple-touch-icon.png">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Krieg Senki">
@@ -15,7 +15,7 @@
 
     <!-- Quill (éditeur visuel) -->
     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
-    <link href="data/admin.css" rel="stylesheet">
+    <link href="../assets/css/admin.css" rel="stylesheet">
 
     <style>
         :root {
@@ -733,7 +733,7 @@
             body.concentration .outils { opacity: 0.55; }
         }
     </style>
-    <link href="data/theme.css" rel="stylesheet">
+    <link href="../assets/css/theme.css" rel="stylesheet">
 </head>
 <body>
 
@@ -867,8 +867,8 @@
 <!-- BARRE SUPÉRIEURE -->
 <div class="topbar">
     <div class="topbar-left">
-        <a href="dashboard.html" class="back-link" id="back-link" aria-label="Retour au tableau de bord" title="Tableau de bord">←</a>
-        <nav class="fil" id="fil" aria-label="Emplacement"><a href="dashboard.html" id="fil-arc">Tableau de bord</a></nav>
+        <a href="tableau-de-bord.html" class="back-link" id="back-link" aria-label="Retour au tableau de bord" title="Tableau de bord">←</a>
+        <nav class="fil" id="fil" aria-label="Emplacement"><a href="tableau-de-bord.html" id="fil-arc">Tableau de bord</a></nav>
         <span class="topbar-id" id="topbar-id"></span>
     </div>
     <div class="topbar-right">
@@ -951,9 +951,9 @@
 <!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="data/config.js"></script>
-<script src="data/api.js"></script>
-<script src="data/admin.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/admin.js"></script>
 <script>
     // ---------- Quill ----------
     const quill = new Quill('#editor', {
@@ -1201,7 +1201,7 @@
                 derniereMaj.textContent = "Modifié le " + formaterDate(acte.updated_at);
             }
 
-            backLink.href = "dashboard.html";
+            backLink.href = "tableau-de-bord.html";
             cacherMessage();
             motsAuChargement = motsActuels();
             chargementEnCours = false;
@@ -1231,7 +1231,7 @@
             const arc = await chargerArc(acte.arc_id);
             fil.innerHTML = "";
             const lien = document.createElement("a");
-            lien.href = "editer-arc.html#" + encodeURIComponent(acte.arc_id);
+            lien.href = "modifier-arc.html#" + encodeURIComponent(acte.arc_id);
             lien.textContent = arc ? arc.titre : acte.arc_id;
             fil.appendChild(lien);
             const sep = document.createElement("span");
@@ -1266,14 +1266,14 @@
             navActes.innerHTML = "";
             if (idx > 0) {
                 const a = document.createElement("a");
-                a.href = "editer-acte.html#" + encodeURIComponent(actes[idx - 1].id);
+                a.href = "ecrire.html#" + encodeURIComponent(actes[idx - 1].id);
                 a.textContent = "← " + nomActe(actes[idx - 1]);
                 navActes.appendChild(a);
             }
             if (idx >= 0 && idx < actes.length - 1) {
                 const a = document.createElement("a");
                 a.className = "suivant";
-                a.href = "editer-acte.html#" + encodeURIComponent(actes[idx + 1].id);
+                a.href = "ecrire.html#" + encodeURIComponent(actes[idx + 1].id);
                 a.textContent = nomActe(actes[idx + 1]) + " →";
                 navActes.appendChild(a);
             }
@@ -1596,7 +1596,7 @@
 
             if (fichesEnCache.length === 0) {
                 const p = document.createElement("p");
-                p.innerHTML = 'Aucune fiche pour l\'instant. <a href="editer-fiche.html" target="_blank">Créer la première ↗</a>';
+                p.innerHTML = 'Aucune fiche pour l\'instant. <a href="fiche.html" target="_blank">Créer la première ↗</a>';
                 liste.appendChild(p);
                 return;
             }
@@ -1665,7 +1665,7 @@
         liens.appendChild(plus);
         liens.appendChild(document.createTextNode(" · "));
         const ouvrir = document.createElement("a");
-        ouvrir.href = "editer-fiche.html#" + f.id;
+        ouvrir.href = "fiche.html#" + f.id;
         ouvrir.target = "_blank";
         ouvrir.rel = "noopener";
         ouvrir.textContent = "Modifier ↗";

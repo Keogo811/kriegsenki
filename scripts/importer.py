@@ -11,9 +11,10 @@ import re
 import json
 import urllib.request
 import urllib.error
-from migrer_config import SUPABASE_URL, SUPABASE_SERVICE_KEY
+from chemins import DOSSIER_IMPORTS, charger_config
 
-DOSSIER_IMPORTS = "imports"
+SUPABASE_URL, SUPABASE_SERVICE_KEY = charger_config()
+
 ENDPOINT_ARCS = SUPABASE_URL + "/rest/v1/arcs"
 ENDPOINT_ACTES = SUPABASE_URL + "/rest/v1/actes"
 

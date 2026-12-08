@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="manifest" href="../manifest.webmanifest">
     <meta name="theme-color" content="#1c1624">
-    <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+    <link rel="icon" href="../assets/icones/icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="../assets/icones/apple-touch-icon.png">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Krieg Senki">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <title>Tableau de bord — Krieg Senki</title>
-    <link href="data/admin.css" rel="stylesheet">
+    <link href="../assets/css/admin.css" rel="stylesheet">
     <style>
         :root {
             --bg: #17131d;
@@ -708,7 +708,7 @@
             .arc-infos { min-width: calc(100% - 60px); }
         }
     </style>
-    <link href="data/theme.css" rel="stylesheet">
+    <link href="../assets/css/theme.css" rel="stylesheet">
 </head>
 <body>
 
@@ -1017,9 +1017,9 @@
 
 <!-- SCRIPTS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="data/config.js"></script>
-<script src="data/api.js"></script>
-<script src="data/admin.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/admin.js"></script>
 <script>
     const contenu = document.getElementById("contenu");
     const headerUser = document.getElementById("header-user");
@@ -1032,7 +1032,7 @@
     async function verifierAuth() {
         const { data } = await sb.auth.getSession();
         if (!data || !data.session || !data.session.user) {
-            window.location.replace("admin.html");
+            window.location.replace("connexion.html");
             return null;
         }
         return data.session.user;
@@ -1232,7 +1232,7 @@
         try {
             const numero = await prochainNumeroActe(arc.id);
             const nouvelActe = await creerActe({ arc_id: arc.id, numero: numero, titre: rep.titre, statut: "brouillon", contenu: "" });
-            window.location.href = "editer-acte.html#" + encodeURIComponent(nouvelActe.id);
+            window.location.href = "ecrire.html#" + encodeURIComponent(nouvelActe.id);
         } catch (err) { signalerErreur(err.message); }
     }
 
@@ -1283,14 +1283,14 @@
 
         const btnModifier = document.createElement("a");
         btnModifier.className = "btn small";
-        btnModifier.href = "editer-arc.html#" + encodeURIComponent(arc.id);
+        btnModifier.href = "modifier-arc.html#" + encodeURIComponent(arc.id);
         btnModifier.textContent = "Modifier l'arc";
         header.appendChild(btnModifier);
 
         header.appendChild(creerMenuActions("Actions de l'arc " + arc.titre, [
             { libelle: "Nouvel acte…", action: function () { creerActeUI(arc); } },
-            { libelle: "Voir sur le site", action: function () { window.location.href = "arc.html#" + encodeURIComponent(arc.id); } },
-            { libelle: "Exporter (EPUB, PDF)", action: function () { window.location.href = "exporter.html#" + encodeURIComponent(arc.id); } },
+            { libelle: "Voir sur le site", action: function () { window.location.href = "../arc.html#" + encodeURIComponent(arc.id); } },
+            { libelle: "Exporter (EPUB, PDF)", action: function () { window.location.href = "export.html#" + encodeURIComponent(arc.id); } },
             null,
             { libelle: "Monter", desactive: !arcPrec, action: async function () {
                 try { await echangerOrdreArcs(arc, arcPrec); await chargerTout(); } catch (err) { signalerErreur(err.message); } } },
@@ -1364,7 +1364,7 @@
 
         const titre = document.createElement("a");
         titre.className = "acte-titre";
-        titre.href = "editer-acte.html#" + encodeURIComponent(acte.id);
+        titre.href = "ecrire.html#" + encodeURIComponent(acte.id);
         titre.textContent = acte.titre;
         ligne.appendChild(titre);
 
@@ -1376,8 +1376,8 @@
         ligne.appendChild(ligneStatut(acte.statut));
 
         ligne.appendChild(creerMenuActions("Actions de l'acte " + acte.titre, [
-            { libelle: "Écrire", action: function () { window.location.href = "editer-acte.html#" + encodeURIComponent(acte.id); } },
-            { libelle: "Lire sur le site", action: function () { window.location.href = "acte.html#" + encodeURIComponent(acte.id); } },
+            { libelle: "Écrire", action: function () { window.location.href = "ecrire.html#" + encodeURIComponent(acte.id); } },
+            { libelle: "Lire sur le site", action: function () { window.location.href = "../acte.html#" + encodeURIComponent(acte.id); } },
             null,
             { libelle: "Monter", desactive: !actePrec, action: async function () {
                 try { await echangerNumeroActes(acte, actePrec); await chargerTout(); } catch (err) { signalerErreur(err.message); } } },
@@ -1446,7 +1446,7 @@
 
     document.getElementById("logout-btn").addEventListener("click", async function () {
         await sb.auth.signOut();
-        window.location.replace("admin.html");
+        window.location.replace("connexion.html");
     });
 
     btnNouvelleBoite.addEventListener("click", nouvelleBoiteUI);
@@ -1502,7 +1502,7 @@
             const premier = recents[0];
             const lien = document.createElement("a");
             lien.className = "reprendre-principal";
-            lien.href = "editer-acte.html#" + encodeURIComponent(premier.id);
+            lien.href = "ecrire.html#" + encodeURIComponent(premier.id);
             const arc = document.createElement("span");
             arc.className = "reprendre-arc";
             arc.textContent = titreArc(premier.arc_id) + " · Acte " + premier.numero;
@@ -1522,7 +1522,7 @@
                 liste.className = "recents";
                 recents.slice(1).forEach(function (a) {
                     const l = document.createElement("a");
-                    l.href = "editer-acte.html#" + encodeURIComponent(a.id);
+                    l.href = "ecrire.html#" + encodeURIComponent(a.id);
                     const t = document.createElement("span");
                     t.textContent = a.titre + " — " + titreArc(a.arc_id);
                     const d = document.createElement("span");

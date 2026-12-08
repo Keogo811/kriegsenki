@@ -5,20 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#1c1624">
-    <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+    <link rel="icon" href="assets/icones/icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/icones/apple-touch-icon.png">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Krieg Senki">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <title>KRIEG SENKI — Keogo</title>
+    <title>Arc — Krieg Senki</title>
     <style>
         :root {
             --bg: #17131d;
             --bg-soft: #1e1826;
             --void: #0d0a12;
             --card-bg: #1c1624;
-            --card-hover: #241d2e;
             --text: #cdc2b8;
             --text-soft: #8a8088;
             --heading: #c8bcb4;
@@ -45,31 +44,24 @@
             position: relative;
         }
 
-        /* ---- Éclats qui tombent en arrière-plan ---- */
+        /* ---- Éclats qui tombent ---- */
         .shards-bg {
-            position: fixed;
-            inset: 0;
-            overflow: hidden;
-            pointer-events: none;
-            z-index: 1;
+            position: fixed; inset: 0; overflow: hidden;
+            pointer-events: none; z-index: 1;
         }
-
         .shard {
-            position: absolute;
-            top: -120px;
+            position: absolute; top: -120px;
             will-change: transform, opacity;
             animation-name: chute;
             animation-timing-function: linear;
             animation-iteration-count: infinite;
         }
-
         @keyframes chute {
-            0%   { transform: translateY(-120px) rotate(0deg);   opacity: 0; }
+            0%   { transform: translateY(-120px) rotate(0deg);  opacity: 0; }
             10%  { opacity: 1; }
             90%  { opacity: 1; }
-            100% { transform: translateY(115vh) rotate(540deg);  opacity: 0; }
+            100% { transform: translateY(115vh) rotate(540deg); opacity: 0; }
         }
-
         @media (prefers-reduced-motion: reduce) {
             .shard { animation: none; display: none; }
         }
@@ -116,161 +108,32 @@
             z-index: 4;
         }
 
+        .back-link {
+            display: inline-block;
+            color: var(--silver);
+            text-decoration: none;
+            font-size: 14px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 30px;
+            border-bottom: 1px solid transparent;
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+        .back-link:hover {
+            color: #e05a6a;
+            border-bottom-color: var(--red-bright);
+        }
+
         h1 {
             font-family: Georgia, serif;
-            font-size: 34px;
+            font-size: 32px;
             font-weight: normal;
             letter-spacing: 2px;
             color: var(--heading);
-            text-align: center;
             margin: 0 0 12px;
             text-shadow:
                 0 0 18px rgba(200, 200, 220, 0.55),
                 0 0 40px rgba(176, 24, 40, 0.28);
-        }
-
-        .subtitle {
-            text-align: center;
-            color: var(--text-soft);
-            font-style: italic;
-            font-size: 14px;
-            letter-spacing: 5px;
-            text-transform: uppercase;
-            margin-bottom: 46px;
-        }
-
-        /* ---- Bouton "Vue Univers" ---- */
-        .univers-cta {
-            text-align: center;
-            margin: -14px 0 50px;
-        }
-
-        .univers-btn {
-            display: inline-block;
-            padding: 20px 46px;
-            background: linear-gradient(180deg, rgba(36, 29, 46, 0.85) 0%, rgba(28, 22, 36, 0.85) 100%);
-            border: 1px solid var(--silver-soft);
-            border-radius: 6px;
-            color: var(--text);
-            text-decoration: none;
-            position: relative;
-            transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
-            box-shadow:
-                0 0 0 1px rgba(140, 26, 40, 0.08),
-                0 8px 24px rgba(0, 0, 0, 0.35);
-        }
-
-        .univers-btn::before {
-            content: "";
-            position: absolute;
-            inset: 6px;
-            border: 1px solid rgba(168, 168, 184, 0.12);
-            border-radius: 4px;
-            pointer-events: none;
-            transition: border-color 0.3s ease;
-        }
-
-        .univers-btn:hover {
-            border-color: var(--red-bright);
-            transform: translateY(-2px);
-            box-shadow:
-                0 0 0 1px rgba(176, 24, 40, 0.3),
-                0 12px 32px rgba(0, 0, 0, 0.5),
-                0 0 24px rgba(176, 24, 40, 0.15);
-        }
-
-        .univers-btn:hover::before {
-            border-color: rgba(176, 24, 40, 0.3);
-        }
-
-        .univers-btn-label {
-            display: block;
-            font-size: 11px;
-            letter-spacing: 5px;
-            text-transform: uppercase;
-            color: #e05a6a;
-            margin-bottom: 6px;
-            transition: color 0.3s ease;
-        }
-
-        .univers-btn:hover .univers-btn-label {
-            color: #e05a6a;
-            text-shadow: 0 0 8px rgba(176, 24, 40, 0.6);
-        }
-
-        .univers-btn-titre {
-            display: block;
-            font-size: 22px;
-            letter-spacing: 2px;
-            color: var(--heading);
-            font-family: Georgia, serif;
-            text-shadow: 0 0 14px rgba(200, 200, 220, 0.35);
-        }
-
-        .univers-btn-sous {
-            display: block;
-            font-size: 12px;
-            letter-spacing: 1px;
-            color: var(--text-soft);
-            font-style: italic;
-            margin-top: 4px;
-        }
-
-        @media (max-width: 800px) {
-            .univers-btn {
-                padding: 16px 30px;
-                width: 100%;
-                max-width: 320px;
-            }
-            .univers-btn-titre { font-size: 18px; }
-        }
-
-        .divider {
-            width: 120px;
-            height: 1px;
-            margin: 0 auto 46px;
-            background: linear-gradient(to right, transparent, var(--silver-soft), transparent);
-        }
-
-        .section-title {
-            font-size: 22px;
-            font-weight: normal;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            color: var(--silver);
-            text-align: center;
-            margin: 20px 0 40px;
-        }
-
-        .arcs {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 20px;
-        }
-
-        .arc-card {
-            display: block;
-            text-decoration: none;
-            background: var(--card-bg);
-            border: 1px solid rgba(168, 168, 184, 0.2);
-            border-left: 3px solid var(--red);
-            border-radius: 4px;
-            padding: 22px 26px;
-            color: var(--text);
-            transition: background 0.3s ease, border-color 0.3s ease, transform 0.2s ease;
-        }
-
-        .arc-card:hover {
-            background: var(--card-hover);
-            border-left-color: var(--red-bright);
-            transform: translateX(3px);
-        }
-
-        .arc-title {
-            font-size: 21px;
-            letter-spacing: 1px;
-            color: var(--heading);
-            margin: 0 0 6px;
         }
 
         .arc-meta {
@@ -278,19 +141,123 @@
             letter-spacing: 2px;
             text-transform: uppercase;
             color: var(--text-soft);
-            margin-bottom: 10px;
+            margin-bottom: 24px;
         }
-
         .arc-meta .status.publie { color: var(--alice); }
         .arc-meta .status.redaction { color: #a888a6; }
         .arc-meta .status.brouillon { color: var(--text-soft); }
 
-        .arc-desc {
-            font-size: 16px;
-            line-height: 1.6;
-            color: var(--text);
-            margin: 0;
+        .divider {
+            width: 120px;
+            height: 1px;
+            margin: 28px 0 40px;
+            background: linear-gradient(to right, var(--silver-soft), transparent);
+        }
+
+        .arc-description {
             font-style: italic;
+            color: var(--text);
+            margin-bottom: 40px;
+            font-size: 18px;
+            line-height: 1.7;
+        }
+
+        .synopsis {
+            margin-top: 30px;
+            margin-bottom: 40px;
+            padding: 20px 24px;
+            background: rgba(168, 168, 184, 0.05);
+            border-left: 2px solid var(--mauve);
+            border-radius: 3px;
+        }
+
+        .synopsis p {
+            margin: 0 0 14px;
+            color: var(--text);
+            font-size: 17px;
+            line-height: 1.75;
+        }
+
+        .synopsis p:last-child {
+            margin-bottom: 0;
+        }
+
+        .synopsis-titre {
+            font-size: 12px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #a888a6;
+            margin-bottom: 14px;
+        }
+
+
+        .section-title {
+            font-size: 18px;
+            font-weight: normal;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--silver);
+            margin: 40px 0 22px;
+        }
+
+        .actes {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .acte-row {
+            display: flex;
+            align-items: baseline;
+            gap: 16px;
+            padding: 14px 20px;
+            background: var(--card-bg);
+            border: 1px solid rgba(168, 168, 184, 0.15);
+            border-left: 2px solid var(--silver-soft);
+            border-radius: 3px;
+            color: var(--text);
+            text-decoration: none;
+            transition: background 0.25s ease, border-color 0.25s ease;
+        }
+
+        .acte-row:hover {
+            background: var(--card-hover);
+            border-left-color: var(--red-bright);
+        }
+
+        .acte-num {
+            font-family: Georgia, serif;
+            color: var(--silver);
+            font-size: 14px;
+            letter-spacing: 1px;
+            min-width: 40px;
+        }
+
+        .acte-titre {
+            font-size: 16px;
+            color: var(--heading);
+            flex: 1;
+        }
+
+        .acte-statut {
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .acte-statut.publie { color: var(--alice); }
+        .acte-statut.redaction { color: #a888a6; }
+        .acte-statut.brouillon { color: var(--text-soft); }
+
+
+        .empty-note {
+            color: var(--text-soft);
+            font-size: 15px;
+            font-style: italic;
+            border-left: 2px solid var(--silver-soft);
+            padding: 12px 18px;
+            background: rgba(168, 168, 184, 0.04);
+            border-radius: 3px;
         }
 
         #backToTop {
@@ -314,28 +281,23 @@
 
         @media (max-width: 800px) {
             body { font-size: 17px; line-height: 1.85; }
-            h1 { font-size: 27px; }
-            .subtitle { font-size: 12px; letter-spacing: 3px; margin-bottom: 36px; }
+            h1 { font-size: 26px; }
             main { padding: 30px 20px 90px; }
             .mirror-strip { height: 80px; }
             .lycoris { width: 80px; height: 80px; }
             .lycoris.small { width: 50px; height: 50px; }
             .vine { width: 40px; opacity: 0.4; }
-            .arc-card { padding: 18px 20px; }
-            .arc-title { font-size: 18px; }
-            .arc-desc { font-size: 15px; }
             #backToTop { width: 46px; height: 46px; bottom: 18px; right: 18px; }
         }
     </style>
-    <link href="data/theme.css" rel="stylesheet">
+    <link href="assets/css/theme.css" rel="stylesheet">
 </head>
+<body>
 
-<!-- Éclats qui tombent en arrière-plan -->
+<!-- Éclats qui tombent -->
 <div class="shards-bg" id="shards-bg" aria-hidden="true"></div>
 
-<!-- ============================================================
-     DÉFINITIONS RÉUTILISABLES
-     ============================================================ -->
+<!-- DÉFINITIONS RÉUTILISABLES -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
         <g id="lycoris-real">
@@ -371,9 +333,7 @@
     </defs>
 </svg>
 
-<!-- ============================================================
-     DÉCORATION HAUT
-     ============================================================ -->
+<!-- DÉCORATION HAUT -->
 <div class="deco top">
     <svg class="mirror-strip" viewBox="0 0 1200 130" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -401,9 +361,7 @@
                 <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
             </filter>
         </defs>
-
         <line x1="0" y1="1" x2="1200" y2="1" stroke="#a8a8b8" stroke-width="0.7" opacity="0.55"/>
-
         <path fill="url(#voidDepthTop)" d="
             M0,0 L35,22 L78,15 L120,42 L162,30 L205,58 L248,40
             L268,52 L288,18 L318,24 L345,12 L372,34 L400,28
@@ -413,7 +371,6 @@
             L945,62 L972,44 L1000,30 L1028,50 L1055,36 L1085,54
             L1112,38 L1140,44 L1170,26 L1200,32 L1200,0 Z
         "/>
-
         <path fill="none" stroke="#050308" stroke-width="1.6" stroke-linejoin="miter" opacity="0.9" d="
             M0,2 L34,24 L77,17 L119,44 L161,32 L204,60 L247,42
             L267,54 L287,20 L317,26 L344,14 L371,36 L399,30
@@ -423,7 +380,6 @@
             L944,64 L971,46 L999,32 L1027,52 L1054,38 L1084,56
             L1111,40 L1139,46 L1169,28 L1200,34
         "/>
-
         <path fill="none" stroke="#e8e8f4" stroke-width="1.1" stroke-linejoin="miter" opacity="0.95" d="
             M0,0 L35,22 L78,15 L120,42 L162,30 L205,58 L248,40
             L268,52 L288,18 L318,24 L345,12 L372,34 L400,28
@@ -433,7 +389,6 @@
             L945,62 L972,44 L1000,30 L1028,50 L1055,36 L1085,54
             L1112,38 L1140,44 L1170,26 L1200,32
         "/>
-
         <g stroke="url(#crackFadeTop)" stroke-width="1" fill="none" stroke-linejoin="miter" stroke-linecap="round">
             <path d="M205,58 L192,76 L208,92 L196,112"/>
             <path d="M120,42 L102,58 L84,76"/>
@@ -454,7 +409,6 @@
             <path d="M1085,54 L1102,72 L1115,92"/>
             <path d="M1140,44 L1158,62 L1172,82"/>
         </g>
-
         <g stroke="#c8c8d8" stroke-width="0.55" fill="none" opacity="0.6" stroke-linecap="round" stroke-linejoin="miter">
             <path d="M192,76 L176,72 L170,82"/>
             <path d="M208,92 L224,96 L230,88"/>
@@ -475,14 +429,12 @@
             <path d="M1102,72 L1118,68 L1126,78"/>
             <path d="M1158,62 L1174,58 L1182,68"/>
         </g>
-
         <g>
             <circle cx="205" cy="58" r="6" fill="url(#glowPointTop)"/>
             <circle cx="432" cy="55" r="6" fill="url(#glowPointTop)"/>
             <circle cx="685" cy="68" r="6" fill="url(#glowPointTop)"/>
             <circle cx="915" cy="46" r="6" fill="url(#glowPointTop)"/>
         </g>
-
         <g filter="url(#shardShadowTop)">
             <g fill="url(#shardSilverTop)">
                 <polygon points="205,58 220,62 216,48 202,46"/>
@@ -504,9 +456,7 @@
     <svg class="lycoris h4 small" viewBox="0 0 100 100"><use href="#lycoris-mini"/></svg>
 </div>
 
-<!-- ============================================================
-     LIANES LATÉRALES
-     ============================================================ -->
+<!-- LIANES -->
 <div class="vine left">
     <svg viewBox="0 0 70 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
         <g stroke="#4a4258" stroke-width="1.1" fill="none" stroke-linecap="round">
@@ -550,33 +500,63 @@
     </svg>
 </div>
 
-<!-- ============================================================
-     CONTENU
-     ============================================================ -->
+<!-- CONTENU -->
 <main>
-    <h1>KRIEG SENKI</h1>
-    <p class="subtitle">Keogo</p>
+    <a class="back-link" href="index.html">← Retour aux arcs</a>
+
+    <h1 id="arc-titre">Chargement…</h1>
+    <p class="arc-meta" id="arc-statut"></p>
+
     <div class="divider"></div>
 
-    <h2 class="section-title">Mes Arcs</h2>
+    <p class="arc-description" id="arc-description"></p>
 
-    <div class="univers-cta">
-        <a href="univers.html" class="univers-btn">
-            <span class="univers-btn-label">Explorer</span>
-            <span class="univers-btn-titre">La Vue Univers</span>
-            <span class="univers-btn-sous">Frise et liens entre les arcs</span>
-        </a>
-    </div>
+    <div class="synopsis" id="arc-synopsis"></div>
 
-    <!-- Les cartes sont générées automatiquement depuis Supabase -->
-    <div class="arcs" id="arcs-container">
-        <p class="loading">Chargement des arcs…</p>
-    </div>
+    <h2 class="section-title">Actes</h2>
+    <div class="actes" id="actes-container"></div>
+
+    <section class="commentaires-section" id="commentaires-section" style="margin-top:50px; padding-top:30px; border-top:1px solid rgba(168,168,184,0.2);">
+        <style>
+            .commentaires-titre { font-size: 16px; letter-spacing: 2px; text-transform: uppercase; color: #a8a8b8; margin-bottom: 20px; font-family: Georgia, serif; }
+            .aucun-commentaire { color: #8a8088; font-style: italic; font-size: 15px; font-family: Georgia, serif; }
+            .commentaire-form { margin-top: 30px; display: flex; flex-direction: column; gap: 12px; }
+            .commentaire-form label { display: block; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #a8a8b8; font-family: Georgia, serif; margin:0; }
+            .commentaire-form textarea { width: 100% !important; min-height: 100px; padding: 14px !important; background: #17131d !important; border: 1px solid #3a3245 !important; border-radius: 4px !important; color: #cdc2b8 !important; font-family: Georgia, serif !important; font-size: 15px; resize: vertical; box-sizing: border-box; display:block; }
+            .commentaire-form textarea:focus { outline: none; border-color: #b01828 !important; }
+            .commentaire-form button { margin-top: 10px; align-self: flex-start; padding: 10px 24px; background: #1c1624 !important; border: 1px solid #807f8c !important; border-radius: 4px; color: #c8bcb4 !important; font-family: Georgia, serif !important; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: 0.2s; }
+            .commentaire-form button:hover { border-color: #b01828 !important; color: #e05a6a !important; }
+            .message-commentaire { display: none; padding: 10px 14px; border-radius: 4px; font-size: 14px; margin-top: 10px; font-family: Georgia, serif; }
+            .message-commentaire.visible { display: block; }
+            .message-commentaire.success { background: rgba(160,184,208,0.1); border-left: 3px solid #a0b8d0; color: #a0b8d0; }
+            .message-commentaire.error { background: rgba(140,26,40,0.15); border-left: 3px solid #b01828; color: #e0a8a8; }
+            .commentaire-item { background: #1c1624; border: 1px solid rgba(168,168,184,0.2); border-left: 3px solid #807f8c; border-radius: 4px; padding: 16px 20px; margin-bottom: 16px; font-family: Georgia, serif; }
+            .commentaire-meta { font-size: 12px; color: #8a8088; margin-bottom: 8px; font-style: italic; }
+            .commentaire-contenu { font-size: 16px; color: #cdc2b8; line-height: 1.6; white-space: pre-line; }
+            .reponse-admin { margin-top: 14px; padding: 12px 16px; background: rgba(140,26,40,0.1); border-left: 2px solid #8c1a28; border-radius: 3px; }
+            .reponse-admin .label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #e05a6a; margin-bottom: 4px; display: block; }
+            .reponse-admin .texte { font-size: 15px; color: #c8bcb4; white-space: pre-line; }
+        </style>
+        
+        <div class="commentaires-titre">Commentaires sur l'arc</div>
+        <div id="commentaires-liste">
+            <p class="aucun-commentaire">Chargement…</p>
+        </div>
+        
+        <form class="commentaire-form" id="commentaire-form" style="display:none;">
+            <label for="nouveau-commentaire">Laisser un commentaire anonyme</label>
+            <textarea id="nouveau-commentaire" placeholder="Ton message ici... (Les commentaires sont modérés avant publication.)" required></textarea>
+            <button type="submit" id="btn-envoyer-commentaire">Envoyer</button>
+            <div class="message-commentaire" id="message-commentaire"></div>
+        </form>
+    </section>
+
+    <p class="empty-note" id="actes-vide" style="display:none;">
+        Aucun acte pour cet arc pour l'instant.
+    </p>
 </main>
 
-<!-- ============================================================
-     DÉCORATION BAS
-     ============================================================ -->
+<!-- DÉCORATION BAS -->
 <div class="deco bottom">
     <svg class="mirror-strip" viewBox="0 0 1200 130" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -604,9 +584,7 @@
                 <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
             </filter>
         </defs>
-
         <line x1="0" y1="129" x2="1200" y2="129" stroke="#a8a8b8" stroke-width="0.7" opacity="0.55"/>
-
         <path fill="url(#voidDepthBot)" d="
             M0,130 L42,102 L82,116 L122,88 L162,102 L202,72 L242,90
             L272,74 L298,106 L328,96 L352,120 L382,106 L412,72
@@ -616,7 +594,6 @@
             L972,78 L1002,50 L1030,90 L1058,66 L1086,100 L1114,74
             L1142,86 L1172,54 L1200,72 L1200,130 Z
         "/>
-
         <path fill="none" stroke="#050308" stroke-width="1.6" stroke-linejoin="miter" opacity="0.9" d="
             M0,128 L42,100 L82,114 L122,86 L162,100 L202,70 L242,88
             L272,72 L298,104 L328,94 L352,118 L382,104 L412,70
@@ -626,7 +603,6 @@
             L972,76 L1002,48 L1030,88 L1058,64 L1086,98 L1114,72
             L1142,84 L1172,52 L1200,70
         "/>
-
         <path fill="none" stroke="#e8e8f4" stroke-width="1.1" stroke-linejoin="miter" opacity="0.95" d="
             M0,130 L42,102 L82,116 L122,88 L162,102 L202,72 L242,90
             L272,74 L298,106 L328,96 L352,120 L382,106 L412,72
@@ -636,7 +612,6 @@
             L972,78 L1002,50 L1030,90 L1058,66 L1086,100 L1114,74
             L1142,86 L1172,54 L1200,72
         "/>
-
         <g stroke="url(#crackFadeBot)" stroke-width="1" fill="none" stroke-linejoin="miter" stroke-linecap="round">
             <path d="M202,72 L188,52 L204,36 L192,16"/>
             <path d="M122,88 L104,68 L86,48"/>
@@ -657,7 +632,6 @@
             <path d="M1086,100 L1102,80 L1114,60"/>
             <path d="M1142,86 L1158,68 L1172,48"/>
         </g>
-
         <g stroke="#c8c8d8" stroke-width="0.55" fill="none" opacity="0.6" stroke-linecap="round" stroke-linejoin="miter">
             <path d="M188,52 L172,48 L166,58"/>
             <path d="M204,36 L220,32 L226,42"/>
@@ -678,14 +652,12 @@
             <path d="M1102,80 L1118,76 L1126,86"/>
             <path d="M1158,68 L1174,64 L1182,74"/>
         </g>
-
         <g>
             <circle cx="202" cy="72" r="6" fill="url(#glowPointBot)"/>
             <circle cx="472" cy="62" r="6" fill="url(#glowPointBot)"/>
             <circle cx="672" cy="100" r="6" fill="url(#glowPointBot)"/>
             <circle cx="942" cy="106" r="6" fill="url(#glowPointBot)"/>
         </g>
-
         <g filter="url(#shardShadowBot)">
             <g fill="url(#shardSilverBot)">
                 <polygon points="205,72 220,78 216,62 202,58"/>
@@ -707,116 +679,236 @@
     <svg class="lycoris b4 small" viewBox="0 0 100 100"><use href="#lycoris-mini"/></svg>
 </div>
 
-<!-- ============================================================
-     BOUTON RETOUR EN HAUT
-     ============================================================ -->
+<!-- BOUTON RETOUR EN HAUT -->
 <button id="backToTop" aria-label="Retour en haut">↑</button>
 
-<!-- ============================================================
-     CHARGEMENT DES DONNÉES + GÉNÉRATION DES CARTES
-     ============================================================ -->
-
-<!-- 1) On charge la liste des arcs -->
+<!-- CHARGEMENT DES DONNÉES + AFFICHAGE DE L'ARC -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="data/config.js"></script>
-<script src="data/api.js"></script>
-<script src="data/nav.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/nav.js"></script>
 
 <script>
     (function creerEclats() {
         const conteneur = document.getElementById('shards-bg');
         if (!conteneur) return;
-
         const estMobile = window.innerWidth < 800;
-        const nb = estMobile ? 8 : 22;
-
+        const nb = estMobile ? 7 : 18;
         for (let i = 0; i < nb; i++) {
             const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
             svg.setAttribute('viewBox', '0 0 100 100');
             svg.classList.add('shard');
-
             const taille = 12 + Math.random() * 22;
             svg.style.width = taille + 'px';
             svg.style.height = taille + 'px';
             svg.style.left = Math.random() * 100 + 'vw';
-
             const duree = 14 + Math.random() * 18;
             svg.style.animationDuration = duree + 's';
             svg.style.animationDelay = -(Math.random() * duree) + 's';
-
             const estAlice = Math.random() < 0.25;
             const opacite = 0.35 + Math.random() * 0.45;
             const couleur = estAlice
                 ? 'rgba(160, 184, 208, ' + opacite + ')'
                 : 'rgba(216, 216, 228, ' + opacite + ')';
-
             const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
             poly.setAttribute('points', '50,4 86,30 70,88 22,76 12,28');
             poly.setAttribute('fill', couleur);
             poly.setAttribute('stroke', 'rgba(232, 232, 244, 0.7)');
             poly.setAttribute('stroke-width', '0.6');
-            poly.setAttribute('stroke-linejoin', 'miter');
-
             svg.appendChild(poly);
             conteneur.appendChild(svg);
         }
     })();
 </script>
 
-<!-- 2) On transforme cette liste en cartes HTML -->
 <script>
-    // Correspondance entre le statut dans arcs.js et le texte affiché
     const STATUTS = {
         publie:    { texte: "Publié" },
         redaction: { texte: "Rédaction" },
         brouillon: { texte: "Brouillon" }
     };
 
-    const container = document.getElementById("arcs-container");
+    async function afficherArc() {
+        const id = window.location.hash.slice(1);
 
-    async function afficherArcs() {
+        const titreEl = document.getElementById("arc-titre");
+        const statutEl = document.getElementById("arc-statut");
+        const descEl = document.getElementById("arc-description");
+        const synopsisContainer = document.getElementById("arc-synopsis");
+        const actesContainer = document.getElementById("actes-container");
+        const actesVide = document.getElementById("actes-vide");
+
+        // On remet tout à zéro à chaque rechargement
+        synopsisContainer.innerHTML = "";
+        actesContainer.innerHTML = "";
+        actesVide.style.display = "none";
+        statutEl.innerHTML = "";
+
+        let arc = null;
         try {
-            const arcs = await chargerArcs();
-            container.innerHTML = "";
-
-            if (arcs.length === 0) {
-                container.innerHTML = '<p class="loading">Aucun arc pour l\'instant.</p>';
-                return;
-            }
-
-            arcs.forEach(function (arc) {
-                const card = document.createElement("a");
-                card.className = "arc-card";
-                card.href = "arc.html#" + arc.id;
-
-                const titre = document.createElement("h3");
-                titre.className = "arc-title";
-                titre.textContent = arc.titre;
-                card.appendChild(titre);
-
-                const meta = document.createElement("p");
-                meta.className = "arc-meta";
-                const statutInfo = STATUTS[arc.statut] || { texte: arc.statut };
-                const spanStatut = document.createElement("span");
-                spanStatut.className = "status " + arc.statut;
-                spanStatut.textContent = statutInfo.texte;
-                meta.appendChild(spanStatut);
-                card.appendChild(meta);
-
-                const desc = document.createElement("p");
-                desc.className = "arc-desc";
-                desc.textContent = arc.description || "";
-                card.appendChild(desc);
-
-                container.appendChild(card);
-            });
+            arc = await chargerArc(id);
         } catch (err) {
-            container.innerHTML = '<p class="error">Impossible de charger les arcs.</p>';
             console.error(err);
+        }
+
+        if (!arc) {
+            titreEl.textContent = "Arc introuvable";
+            descEl.textContent = "Aucun arc ne correspond à cet identifiant.";
+            return;
+        }
+
+        titreEl.textContent = arc.titre;
+
+        const statutInfo = STATUTS[arc.statut] || { texte: arc.statut };
+        const spanStatut = document.createElement("span");
+        spanStatut.className = "status " + arc.statut;
+        spanStatut.textContent = statutInfo.texte;
+        statutEl.appendChild(spanStatut);
+
+        descEl.textContent = arc.description || "";
+
+        document.title = arc.titre + " — Krieg Senki";
+
+        // --- Synopsis ---
+        if (arc.synopsis && arc.synopsis.trim().length > 0) {
+            const titreSyn = document.createElement("div");
+            titreSyn.className = "synopsis-titre";
+            titreSyn.textContent = "Synopsis";
+            synopsisContainer.appendChild(titreSyn);
+
+            const paragraphes = arc.synopsis
+                .split(/\r?\n\s*\r?\n/)
+                .map(function (p) { return p.trim(); })
+                .filter(function (p) { return p.length > 0; });
+
+            paragraphes.forEach(function (p) {
+                const para = document.createElement("p");
+                para.textContent = p;
+                para.style.whiteSpace = "pre-line";
+                synopsisContainer.appendChild(para);
+            });
+        }
+
+        // --- Commentaires sur l'arc ---
+        const commListe = document.getElementById("commentaires-liste");
+        const commForm = document.getElementById("commentaire-form");
+        const commTextarea = document.getElementById("nouveau-commentaire");
+        const btnEnvoyer = document.getElementById("btn-envoyer-commentaire");
+        const msgComm = document.getElementById("message-commentaire");
+
+        async function chargerCommentairesUI(arcId) {
+            commListe.innerHTML = '<p class="aucun-commentaire">Chargement…</p>';
+            commForm.style.display = "block";
+            
+            try {
+                const comms = await chargerCommentaires(arcId, 'arc');
+                commListe.innerHTML = "";
+                
+                if (comms.length === 0) {
+                    commListe.innerHTML = '<p class="aucun-commentaire">Aucun commentaire pour l\'instant.</p>';
+                    return;
+                }
+
+                comms.forEach(function (c) {
+                    const div = document.createElement("div");
+                    div.className = "commentaire-item";
+
+                    const meta = document.createElement("div");
+                    meta.className = "commentaire-meta";
+                    const date = new Date(c.created_at);
+                    meta.textContent = "Anonyme · " + date.toLocaleDateString('fr-FR');
+                    div.appendChild(meta);
+
+                    const contenu = document.createElement("div");
+                    contenu.className = "commentaire-contenu";
+                    contenu.textContent = c.contenu;
+                    div.appendChild(contenu);
+
+                    if (c.reponse_admin && c.reponse_admin.trim()) {
+                        const rep = document.createElement("div");
+                        rep.className = "reponse-admin";
+                        const label = document.createElement("span");
+                        label.className = "label";
+                        label.textContent = "Réponse de l'auteur";
+                        rep.appendChild(label);
+                        const txt = document.createElement("div");
+                        txt.className = "texte";
+                        txt.textContent = c.reponse_admin;
+                        rep.appendChild(txt);
+                        div.appendChild(rep);
+                    }
+                    commListe.appendChild(div);
+                });
+            } catch (err) {
+                console.error(err);
+                commListe.innerHTML = '<p class="aucun-commentaire">Erreur de chargement.</p>';
+            }
+        }
+
+        commForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const texte = commTextarea.value.trim();
+            if (!texte || !arc) return;
+
+            btnEnvoyer.disabled = true;
+            btnEnvoyer.textContent = "Envoi…";
+            msgComm.className = "message-commentaire";
+
+            try {
+                await ajouterCommentaire(arc.id, texte, 'arc');
+                commTextarea.value = "";
+                msgComm.textContent = "Merci ! Ton commentaire sera publié après validation.";
+                msgComm.className = "message-commentaire visible success";
+            } catch (err) {
+                msgComm.textContent = "Erreur : " + err.message;
+                msgComm.className = "message-commentaire visible error";
+            } finally {
+                btnEnvoyer.disabled = false;
+                btnEnvoyer.textContent = "Envoyer";
+            }
+        });
+
+        // --- Actes ---
+        chargerCommentairesUI(arc.id);
+        try {
+            const actes = await chargerActesParArc(arc.id);
+
+            if (actes.length === 0) {
+                actesVide.style.display = "block";
+            } else {
+                actes.forEach(function (acte) {
+                    const row = document.createElement("a");
+                    row.className = "acte-row";
+                    row.href = "acte.html#" + acte.id;
+
+                    const num = document.createElement("span");
+                    num.className = "acte-num";
+                    num.textContent = "Acte " + acte.numero;
+                    row.appendChild(num);
+
+                    const titre = document.createElement("span");
+                    titre.className = "acte-titre";
+                    titre.textContent = acte.titre;
+                    row.appendChild(titre);
+
+                    const statutInfo2 = STATUTS[acte.statut] || { texte: acte.statut };
+                    const statut = document.createElement("span");
+                    statut.className = "acte-statut " + acte.statut;
+                    statut.textContent = statutInfo2.texte;
+                    row.appendChild(statut);
+
+                    actesContainer.appendChild(row);
+                });
+            }
+        } catch (err) {
+            console.error(err);
+            actesVide.textContent = "Impossible de charger les actes.";
+            actesVide.style.display = "block";
         }
     }
 
-    afficherArcs();
+    afficherArc();
+    window.addEventListener("hashchange", afficherArc);
 
     // Bouton retour en haut
     const btn = document.getElementById('backToTop');

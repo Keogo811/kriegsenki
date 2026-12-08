@@ -1,8 +1,8 @@
 // ============================================================
 // ADMIN — Outils communs des pages privées
 // ------------------------------------------------------------
-// À charger APRÈS data/api.js. Fournit :
-//  - exigerConnexion()      : renvoie vers admin.html si non connecté
+// À charger APRÈS ../assets/js/api.js. Fournit :
+//  - exigerConnexion()      : renvoie vers connexion.html si non connecté
 //  - afficherNavAdmin(id)   : barre de navigation entre les outils
 //  - compterMots(texte)     : même règle que la base (compter_mots)
 //  - widget de notes d'auteur réutilisable (monterNotes)
@@ -12,7 +12,7 @@
 async function exigerConnexion() {
     const { data } = await sb.auth.getSession();
     if (!data || !data.session || !data.session.user) {
-        window.location.replace("admin.html");
+        window.location.replace("connexion.html");
         return null;
     }
     return data.session.user;
@@ -21,17 +21,18 @@ async function exigerConnexion() {
 // ---------- Navigation ----------
 
 const PAGES_ADMIN = [
-    { href: "dashboard.html", label: "Tableau de bord" },
+    { href: "tableau-de-bord.html", label: "Tableau de bord" },
     { href: "carnet.html", label: "Carnet" },
     { href: "bible.html", label: "Bible" },
     { href: "recherche.html", label: "Recherche" },
     { href: "corbeille.html", label: "Corbeille" },
-    { href: "moderation.html", label: "Commentaires" }
+    { href: "commentaires.html", label: "Commentaires" }
 ];
 
 // Insère la barre juste après l'élément indiqué (en général le <header>)
 function afficherNavAdmin(apresElement) {
-    const page = window.location.pathname.split("/").pop() || "dashboard.html";
+    // Avec ou sans ".html" : Cloudflare peut retirer l'extension de l'adresse
+    const page = (window.location.pathname.split("/").pop() || "tableau-de-bord").replace(/\.html$/, "") + ".html";
     const nav = document.createElement("nav");
     nav.className = "ks-nav";
     nav.setAttribute("aria-label", "Outils d'écriture");
@@ -52,7 +53,7 @@ function afficherNavAdmin(apresElement) {
     nav.appendChild(sep);
 
     const site = document.createElement("a");
-    site.href = "index.html";
+    site.href = "../index.html";
     site.textContent = "Voir le site ↗";
     nav.appendChild(site);
 
@@ -428,7 +429,7 @@ async function initPageAdmin() {
     if (btn) {
         btn.addEventListener("click", async function () {
             await sb.auth.signOut();
-            window.location.replace("admin.html");
+            window.location.replace("connexion.html");
         });
     }
     return user;

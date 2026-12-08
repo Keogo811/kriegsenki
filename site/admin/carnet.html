@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="manifest" href="../manifest.webmanifest">
     <meta name="theme-color" content="#1c1624">
-    <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+    <link rel="icon" href="../assets/icones/icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="../assets/icones/apple-touch-icon.png">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Krieg Senki">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <title>Carnet — Krieg Senki</title>
-    <link href="data/admin.css" rel="stylesheet">
+    <link href="../assets/css/admin.css" rel="stylesheet">
     <style>
         .nouvelle-note {
             background: var(--card-bg);
@@ -34,7 +34,7 @@
         .compte { color: var(--text-soft); font-size: 13px; margin: -6px 0 14px; }
         #filtre-arc { max-width: 320px; margin-bottom: 18px; }
     </style>
-    <link href="data/theme.css" rel="stylesheet">
+    <link href="../assets/css/theme.css" rel="stylesheet">
 </head>
 <body class="page-admin">
 
@@ -76,9 +76,9 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="data/config.js"></script>
-<script src="data/api.js"></script>
-<script src="data/admin.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/admin.js"></script>
 <script>
     const liste = document.getElementById("liste");
     const compte = document.getElementById("compte");
@@ -123,14 +123,14 @@
         if (note.acte_id && actesParId[note.acte_id]) {
             const acte = actesParId[note.acte_id];
             const a = document.createElement("a");
-            a.href = "editer-acte.html#" + encodeURIComponent(acte.id);
+            a.href = "ecrire.html#" + encodeURIComponent(acte.id);
             a.textContent = (arcsParId[acte.arc_id] ? arcsParId[acte.arc_id].titre + " › " : "") + "Acte " + acte.numero + " : " + acte.titre;
             span.appendChild(a);
             return span;
         }
         if (note.arc_id && arcsParId[note.arc_id]) {
             const a = document.createElement("a");
-            a.href = "editer-arc.html#" + encodeURIComponent(note.arc_id);
+            a.href = "modifier-arc.html#" + encodeURIComponent(note.arc_id);
             a.textContent = arcsParId[note.arc_id].titre;
             span.appendChild(a);
             return span;

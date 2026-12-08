@@ -5,8 +5,8 @@
 # ============================================================
 
 import os
+from chemins import DOSSIER_IMPORTS
 
-DOSSIER_IMPORTS = "imports"
 
 
 def diagnostiquer_fichier(chemin):
