@@ -7,6 +7,7 @@
 
     <!-- Quill (éditeur visuel) -->
     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
+    <link href="data/admin.css" rel="stylesheet">
 
     <style>
         :root {
@@ -282,7 +283,7 @@
             padding: 8px 12px;
             /* Rend la barre d'outils fixe pendant le défilement */
             position: sticky;
-            top: 60px; /* Laisse passer la barre supérieure de la page */
+            top: var(--hauteur-topbar, 60px); /* Laisse passer la barre supérieure (hauteur mesurée en JS) */
             z-index: 90;
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
@@ -439,11 +440,111 @@
         @media (max-width: 700px) {
             main { padding: 16px 14px 100px; }
             .topbar { padding: 10px 14px; }
-            .ql-toolbar.ql-snow { top: 54px; }
             #input-titre { font-size: 18px; padding: 12px 14px; }
             .ql-editor { padding: 18px 16px; min-height: 380px; font-size: 16px; }
             .topbar-id { display: none; }
             .btn { padding: 8px 14px; font-size: 12px; }
+        }
+
+        /* ---- Outils d'écriture ---- */
+        .btn.outil {
+            padding: 7px 12px;
+            font-size: 12px;
+            background: transparent;
+        }
+        .btn.outil.actif { border-color: var(--red); color: #ffd0d6; background: rgba(140, 26, 40, 0.18); }
+
+        .pied-info .compteur-mots { color: var(--silver); }
+        .pied-info .session { color: var(--alice); }
+
+        .nav-actes {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+            font-size: 14px;
+        }
+        .nav-actes a {
+            color: var(--silver);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            max-width: 48%;
+        }
+        .nav-actes a:hover { color: var(--red-bright); border-bottom-color: var(--red-bright); }
+        .nav-actes .suivant { margin-left: auto; text-align: right; }
+
+        /* Compteur discret, visible seulement en mode concentration */
+        .compteur-flottant {
+            display: none;
+            position: fixed;
+            right: 16px;
+            bottom: 14px;
+            z-index: 95;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(28, 22, 36, 0.85);
+            border: 1px solid var(--border);
+            color: var(--text-soft);
+            font-size: 12px;
+            font-family: Consolas, monospace;
+            pointer-events: none;
+        }
+
+        /* ---- Mode concentration ---- */
+        body.concentration .lycoris-side,
+        body.concentration .champ-statut,
+        body.concentration .champ-titre label,
+        body.concentration .pied-info,
+        body.concentration .nav-actes,
+        body.concentration #notes-acte,
+        body.concentration #notes-arc,
+        body.concentration .topbar-id { display: none; }
+
+        body.concentration .compteur-flottant { display: block; }
+
+        body.concentration .topbar {
+            background: transparent;
+            border-bottom-color: transparent;
+            opacity: 0.18;
+            transition: opacity 0.3s ease, background 0.3s ease;
+        }
+        body.concentration .topbar:hover,
+        body.concentration .topbar:focus-within {
+            opacity: 1;
+            background: var(--card-bg);
+            border-bottom-color: var(--border);
+        }
+
+        body.concentration main { max-width: 760px; padding-top: 20px; }
+
+        body.concentration #input-titre {
+            background: transparent;
+            border: none;
+            text-align: center;
+            font-size: 26px;
+            letter-spacing: 1px;
+        }
+
+        body.concentration .ql-toolbar.ql-snow {
+            opacity: 0.2;
+            transition: opacity 0.3s ease;
+            border-color: transparent;
+            background: rgba(23, 19, 29, 0.9);
+        }
+        body.concentration .ql-toolbar.ql-snow:hover,
+        body.concentration .ql-toolbar.ql-snow:focus-within { opacity: 1; }
+
+        body.concentration .ql-container.ql-snow { border: none; background: transparent; }
+        body.concentration .ql-editor { font-size: 19px; line-height: 1.95; min-height: 75vh; padding: 20px 8px; }
+
+        @media (max-width: 700px) {
+            .topbar-right { gap: 8px; flex-wrap: wrap; }
+            .btn.outil { padding: 6px 9px; font-size: 11px; letter-spacing: 0.5px; }
+            body.concentration .topbar { opacity: 0.45; }
+            body.concentration .ql-editor { font-size: 17px; padding: 14px 2px; }
+            body.concentration #input-titre { font-size: 20px; }
+            .nav-actes a { max-width: 100%; }
         }
     </style>
 </head>
@@ -584,12 +685,16 @@
     </div>
     <div class="topbar-right">
         <span class="save-status" id="save-status"></span>
+        <button class="btn outil" id="btn-bible" type="button" title="Consulter la bible de l'univers">Bible</button>
+        <button class="btn outil" id="btn-historique" type="button" title="Versions précédentes de cet acte">Historique</button>
+        <button class="btn outil" id="btn-concentration" type="button" title="Masquer tout sauf le texte (Échap pour sortir)">Concentration</button>
         <button class="btn primary" id="btn-save">Enregistrer</button>
     </div>
 </div>
 
 <main>
     <div class="message loading" id="message">Chargement…</div>
+    <div id="bandeau-brouillon"></div>
 
     <div class="champ-titre">
         <label for="input-titre">Titre</label>
@@ -610,16 +715,28 @@
     </div>
 
     <div class="pied-info">
-        <span id="compteur">0 caractère</span>
+        <span>
+            <span class="compteur-mots" id="compteur-mots">0 mot</span>
+            · <span id="compteur">0 caractère</span>
+            <span class="session" id="compteur-session"></span>
+        </span>
         <span id="derniere-maj"></span>
     </div>
+
+    <div class="nav-actes" id="nav-actes"></div>
+
+    <div id="notes-acte"></div>
+    <div id="notes-arc"></div>
 </main>
+
+<div class="compteur-flottant" id="compteur-flottant" aria-hidden="true"></div>
 
 <!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="data/config.js"></script>
 <script src="data/api.js"></script>
+<script src="data/admin.js"></script>
 <script>
     // ---------- Quill ----------
     const quill = new Quill('#editor', {
@@ -643,13 +760,33 @@
     const btnSave = document.getElementById("btn-save");
     const saveStatus = document.getElementById("save-status");
     const compteur = document.getElementById("compteur");
+    const compteurMots = document.getElementById("compteur-mots");
+    const compteurSession = document.getElementById("compteur-session");
+    const compteurFlottant = document.getElementById("compteur-flottant");
     const derniereMaj = document.getElementById("derniere-maj");
     const topbarId = document.getElementById("topbar-id");
     const backLink = document.getElementById("back-link");
+    const bandeauBrouillon = document.getElementById("bandeau-brouillon");
+    const navActes = document.getElementById("nav-actes");
+    const btnConcentration = document.getElementById("btn-concentration");
+    const btnHistorique = document.getElementById("btn-historique");
+    const btnBible = document.getElementById("btn-bible");
+
+    // La barre du haut peut passer sur deux lignes (téléphone) : la barre d'outils
+    // de l'éditeur doit se coller juste en dessous, quelle que soit sa hauteur.
+    const topbar = document.querySelector(".topbar");
+    function majHauteurTopbar() {
+        document.documentElement.style.setProperty("--hauteur-topbar", topbar.offsetHeight + "px");
+    }
+    window.addEventListener("resize", majHauteurTopbar);
+    majHauteurTopbar();
 
     // ---------- État ----------
     let acteEnCours = null;
     let modifie = false;
+    let chargementEnCours = true;   // évite de marquer "modifié" pendant le chargement
+    let motsAuChargement = 0;
+    let minuterieBrouillon = null;
 
     // ---------- Utilitaires ----------
     function afficherMessage(texte, type) {
@@ -679,41 +816,145 @@
         }).join('');
     }
 
-    function compterCaracteres() {
-        const texte = quill.getText() || "";
-        const propre = texte.replace(/\n$/, "");
-        const nb = propre.length;
-        compteur.textContent = nb + " caractère" + (nb > 1 ? "s" : "");
+    function motsActuels() {
+        return compterMots(quill.getText() || "");
+    }
+
+    function majCompteurs() {
+        const texte = (quill.getText() || "").replace(/\n$/, "");
+        const nbCar = texte.length;
+        const nbMots = compterMots(texte);
+        compteur.textContent = pluriel(nbCar, "caractère");
+        compteurMots.textContent = pluriel(nbMots, "mot");
+
+        const ecart = nbMots - motsAuChargement;
+        if (!chargementEnCours && ecart !== 0) {
+            compteurSession.textContent = " · " + (ecart > 0 ? "+" : "") + formaterNombre(ecart) + " depuis l'ouverture";
+        } else {
+            compteurSession.textContent = "";
+        }
+        compteurFlottant.textContent = pluriel(nbMots, "mot") + (saveStatus.textContent ? " · " + saveStatus.textContent : "");
     }
 
     function marquerModifie() {
+        if (chargementEnCours) return;
         modifie = true;
         saveStatus.textContent = "Non enregistré";
         saveStatus.className = "save-status unsaved";
+        programmerBrouillon();
+        majCompteurs();
     }
 
     function marquerEnregistre() {
         modifie = false;
         saveStatus.textContent = "Enregistré";
         saveStatus.className = "save-status saved";
+        majCompteurs();
     }
 
     inputTitre.addEventListener("input", marquerModifie);
     selectStatut.addEventListener("change", marquerModifie);
     quill.on('text-change', function () {
         marquerModifie();
-        compterCaracteres();
+        majCompteurs();
     });
 
-    // ---------- Chargement ----------
-    async function charger() {
-        const { data: sessionData } = await sb.auth.getSession();
-        if (!sessionData || !sessionData.session) {
-            window.location.replace("admin.html");
+    // ============================================================
+    // 1. Sauvegarde automatique sur l'appareil
+    // ------------------------------------------------------------
+    // Le texte en cours est copié dans le navigateur 1,5 s après
+    // chaque frappe. Si le réseau coupe ou si l'onglet se ferme,
+    // il est proposé au prochain chargement de l'acte.
+    // ============================================================
+
+    function cleBrouillon() {
+        return acteEnCours ? "ks-brouillon-acte-" + acteEnCours.id : null;
+    }
+
+    function enregistrerBrouillonLocal() {
+        clearTimeout(minuterieBrouillon);
+        if (!acteEnCours || !modifie) return;
+        ecrireLocal(cleBrouillon(), {
+            titre: inputTitre.value,
+            statut: selectStatut.value,
+            contenu: quill.root.innerHTML,
+            enregistreLe: new Date().toISOString(),
+            versionServeur: acteEnCours.updated_at || null
+        });
+    }
+
+    function programmerBrouillon() {
+        clearTimeout(minuterieBrouillon);
+        minuterieBrouillon = setTimeout(enregistrerBrouillonLocal, 1500);
+    }
+
+    // Sur téléphone, l'onglet peut être tué en arrière-plan : on sauve tout de suite
+    document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden") enregistrerBrouillonLocal();
+    });
+    window.addEventListener("pagehide", enregistrerBrouillonLocal);
+
+    function proposerBrouillonLocal() {
+        const brouillon = lireLocal(cleBrouillon());
+        if (!brouillon) return;
+
+        const identique = brouillon.contenu === quill.root.innerHTML &&
+                          brouillon.titre === inputTitre.value &&
+                          brouillon.statut === selectStatut.value;
+        if (identique) {
+            effacerLocal(cleBrouillon());
             return;
         }
 
-        const id = window.location.hash.slice(1);
+        bandeauBrouillon.innerHTML = "";
+        const bandeau = document.createElement("div");
+        const modifieAilleurs = brouillon.versionServeur && acteEnCours.updated_at &&
+                                brouillon.versionServeur !== acteEnCours.updated_at;
+        bandeau.className = "ks-bandeau" + (modifieAilleurs ? " alerte" : "");
+
+        const texte = document.createElement("span");
+        texte.className = "ks-bandeau-texte";
+        texte.textContent = "Un texte non enregistré du " + formaterDate(brouillon.enregistreLe) +
+            " a été retrouvé sur cet appareil (" + pluriel(compterMots(htmlVersTexte(brouillon.contenu)), "mot") + ").";
+        if (modifieAilleurs) {
+            texte.textContent += " Attention : l'acte a été enregistré depuis, peut-être sur un autre appareil. " +
+                "Si tu restaures, la version actuelle restera disponible dans l'historique.";
+        }
+        bandeau.appendChild(texte);
+
+        const btnRestaurer = document.createElement("button");
+        btnRestaurer.className = "principal";
+        btnRestaurer.type = "button";
+        btnRestaurer.textContent = "Restaurer";
+        btnRestaurer.addEventListener("click", function () {
+            inputTitre.value = brouillon.titre;
+            selectStatut.value = brouillon.statut;
+            quill.clipboard.dangerouslyPasteHTML(brouillon.contenu);
+            bandeauBrouillon.innerHTML = "";
+            marquerModifie();
+            afficherMessage("Texte restauré. Pense à cliquer sur Enregistrer pour le garder.", "success");
+        });
+        bandeau.appendChild(btnRestaurer);
+
+        const btnIgnorer = document.createElement("button");
+        btnIgnorer.type = "button";
+        btnIgnorer.textContent = "Ignorer";
+        btnIgnorer.addEventListener("click", function () {
+            if (!confirm("Effacer définitivement ce texte non enregistré ?")) return;
+            effacerLocal(cleBrouillon());
+            bandeauBrouillon.innerHTML = "";
+        });
+        bandeau.appendChild(btnIgnorer);
+
+        bandeauBrouillon.appendChild(bandeau);
+    }
+
+    // ---------- Chargement ----------
+    async function charger() {
+        const user = await exigerConnexion();
+        if (!user) return;
+
+        const id = decodeURIComponent(window.location.hash.slice(1));
         if (!id) {
             afficherMessage("Aucun acte spécifié dans l'URL.", "error");
             return;
@@ -730,24 +971,66 @@
             inputTitre.value = acte.titre || "";
             selectStatut.value = acte.statut || "brouillon";
             topbarId.textContent = acte.id;
+            document.title = (acte.titre || "Acte") + " — Éditer — Krieg Senki";
 
             const html = texteVersHtml(acte.contenu || "");
             quill.clipboard.dangerouslyPasteHTML(html);
+            quill.history.clear(); // Ctrl+Z ne doit pas effacer le texte chargé
 
             if (acte.updated_at) {
-                const d = new Date(acte.updated_at);
-                derniereMaj.textContent = "Modifié le " + d.toLocaleDateString('fr-FR') + " à " + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                derniereMaj.textContent = "Modifié le " + formaterDate(acte.updated_at);
             }
 
             backLink.href = "dashboard.html";
             cacherMessage();
-            compterCaracteres();
+            motsAuChargement = motsActuels();
+            chargementEnCours = false;
             marquerEnregistre();
+
+            proposerBrouillonLocal();
+            chargerNavigationActes();
+            monterNotes(document.getElementById("notes-acte"), {
+                titre: "Notes sur cet acte (privées)",
+                acteId: acte.id,
+                arcId: acte.arc_id
+            });
+            monterNotes(document.getElementById("notes-arc"), {
+                titre: "Notes sur l'arc (privées)",
+                arcId: acte.arc_id
+            });
         } catch (err) {
             console.error(err);
             afficherMessage("Erreur de chargement : " + err.message, "error");
         }
     }
+
+    async function chargerNavigationActes() {
+        try {
+            const actes = await chargerActesResumeParArc(acteEnCours.arc_id);
+            const idx = actes.findIndex(function (a) { return a.id === acteEnCours.id; });
+            navActes.innerHTML = "";
+            if (idx > 0) {
+                const a = document.createElement("a");
+                a.href = "editer-acte.html#" + encodeURIComponent(actes[idx - 1].id);
+                a.textContent = "← Acte " + actes[idx - 1].numero + " : " + actes[idx - 1].titre;
+                navActes.appendChild(a);
+            }
+            if (idx >= 0 && idx < actes.length - 1) {
+                const a = document.createElement("a");
+                a.className = "suivant";
+                a.href = "editer-acte.html#" + encodeURIComponent(actes[idx + 1].id);
+                a.textContent = "Acte " + actes[idx + 1].numero + " : " + actes[idx + 1].titre + " →";
+                navActes.appendChild(a);
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    // Changer d'acte via les liens précédent / suivant (même page, autre #id)
+    window.addEventListener("hashchange", function () {
+        window.location.reload();
+    });
 
     // ---------- Enregistrement ----------
     async function enregistrer() {
@@ -762,25 +1045,27 @@
             return;
         }
 
+        enregistrerBrouillonLocal(); // filet de sécurité si l'envoi échoue
         btnSave.disabled = true;
         btnSave.textContent = "Enregistrement…";
         cacherMessage();
 
         try {
-            await modifierActe(acteEnCours.id, {
+            const maj = await modifierActe(acteEnCours.id, {
                 titre: titre,
                 statut: statut,
-                contenu: contenu,
-                updated_at: new Date().toISOString()
+                contenu: contenu
             });
-
+            acteEnCours = maj;
+            effacerLocal(cleBrouillon());
+            bandeauBrouillon.innerHTML = "";
             marquerEnregistre();
             derniereMaj.textContent = "Modifié à l'instant";
             afficherMessage("Enregistré.", "success");
             setTimeout(cacherMessage, 2000);
         } catch (err) {
             console.error(err);
-            afficherMessage("Erreur : " + err.message, "error");
+            afficherMessage("Erreur : " + err.message + " — ton texte reste gardé sur cet appareil.", "error");
         } finally {
             btnSave.disabled = false;
             btnSave.textContent = "Enregistrer";
@@ -798,10 +1083,290 @@
 
     window.addEventListener("beforeunload", function (e) {
         if (modifie) {
+            enregistrerBrouillonLocal();
             e.preventDefault();
             e.returnValue = "";
         }
     });
+
+    // ============================================================
+    // 2. Mode concentration
+    // ============================================================
+
+    function basculerConcentration(actif) {
+        document.body.classList.toggle("concentration", actif);
+        btnConcentration.classList.toggle("actif", actif);
+        btnConcentration.textContent = actif ? "Quitter" : "Concentration";
+        ecrireLocal("ks-concentration", actif);
+        try {
+            if (actif && document.documentElement.requestFullscreen && window.matchMedia("(min-width: 800px)").matches) {
+                document.documentElement.requestFullscreen().catch(function () {});
+            } else if (!actif && document.fullscreenElement) {
+                document.exitFullscreen().catch(function () {});
+            }
+        } catch (e) { /* plein écran non disponible : pas grave */ }
+        majCompteurs();
+        majHauteurTopbar();
+        if (actif) quill.focus();
+    }
+
+    btnConcentration.addEventListener("click", function () {
+        basculerConcentration(!document.body.classList.contains("concentration"));
+    });
+
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && document.body.classList.contains("concentration") &&
+            !historique.ouvert && !bible.ouvert) {
+            basculerConcentration(false);
+        }
+    });
+
+    // Quitter le plein écran avec Échap quitte aussi le mode concentration
+    document.addEventListener("fullscreenchange", function () {
+        if (!document.fullscreenElement && document.body.classList.contains("concentration") &&
+            window.matchMedia("(min-width: 800px)").matches) {
+            basculerConcentration(false);
+        }
+    });
+
+    if (lireLocal("ks-concentration") === true) {
+        document.body.classList.add("concentration");
+        btnConcentration.classList.add("actif");
+        btnConcentration.textContent = "Quitter";
+    }
+
+    // ============================================================
+    // 3. Historique des versions
+    // ------------------------------------------------------------
+    // Supabase garde une copie de l'acte avant chaque enregistrement
+    // (au plus une toutes les 10 minutes).
+    // ============================================================
+
+    const historique = creerTiroir("Historique de l'acte");
+
+    btnHistorique.addEventListener("click", async function () {
+        if (!acteEnCours) return;
+        historique.ouvrir();
+        const corps = historique.corps;
+        corps.innerHTML = '<p class="ks-liste-meta">Chargement…</p>';
+        try {
+            const versions = await chargerVersionsActe(acteEnCours.id);
+            corps.innerHTML = "";
+
+            const aide = document.createElement("p");
+            aide.className = "ks-liste-meta";
+            aide.style.marginBottom = "14px";
+            aide.textContent = "Une copie est gardée avant chaque enregistrement (au plus une toutes les 10 minutes). " +
+                "Restaurer charge la version dans l'éditeur : rien n'est perdu tant que tu n'enregistres pas.";
+            corps.appendChild(aide);
+
+            const versionsModif = versions.filter(function (v) { return v.raison === "modification"; });
+            if (versionsModif.length === 0) {
+                const vide = document.createElement("p");
+                vide.textContent = "Aucune version précédente pour l'instant. La première apparaîtra au prochain enregistrement.";
+                corps.appendChild(vide);
+                return;
+            }
+
+            const apercu = document.createElement("div");
+            const motsMaintenant = motsActuels();
+
+            versionsModif.forEach(function (v) {
+                const item = document.createElement("button");
+                item.type = "button";
+                item.className = "ks-liste-item";
+                const ecart = (v.nb_mots || 0) - motsMaintenant;
+                item.textContent = formaterDate(v.created_at);
+                const meta = document.createElement("span");
+                meta.className = "ks-liste-meta";
+                meta.textContent = pluriel(v.nb_mots || 0, "mot") +
+                    " (" + (ecart > 0 ? "+" : "") + formaterNombre(ecart) + " par rapport à maintenant)" +
+                    (v.titre !== inputTitre.value ? " · titre : " + v.titre : "");
+                item.appendChild(meta);
+                item.addEventListener("click", function () {
+                    corps.querySelectorAll(".ks-liste-item").forEach(function (b) { b.classList.remove("actif"); });
+                    item.classList.add("actif");
+                    afficherVersion(v.id, apercu);
+                });
+                corps.appendChild(item);
+            });
+
+            corps.appendChild(apercu);
+        } catch (err) {
+            corps.innerHTML = "";
+            const p = document.createElement("p");
+            p.textContent = "Erreur : " + err.message;
+            corps.appendChild(p);
+        }
+    });
+
+    async function afficherVersion(id, zone) {
+        zone.innerHTML = '<p class="ks-liste-meta">Chargement…</p>';
+        try {
+            const v = await chargerVersion(id);
+            zone.innerHTML = "";
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn primary";
+            btn.style.marginTop = "14px";
+            btn.textContent = "Restaurer cette version";
+            btn.addEventListener("click", function () {
+                if (modifie && !confirm("Tu as des changements non enregistrés. Les remplacer par cette version ?")) return;
+                inputTitre.value = v.titre || inputTitre.value;
+                quill.clipboard.dangerouslyPasteHTML(texteVersHtml(v.contenu || ""));
+                marquerModifie();
+                historique.fermer();
+                afficherMessage("Version du " + formaterDate(v.created_at) + " chargée. Clique sur Enregistrer pour la garder " +
+                    "(la version actuelle restera dans l'historique).", "success");
+            });
+            zone.appendChild(btn);
+
+            const apercu = document.createElement("div");
+            apercu.className = "ks-apercu";
+            // Texte brut : on affiche l'ancienne version sans interpréter son HTML
+            htmlVersTexte(v.contenu).split(/\n{2,}/).forEach(function (para) {
+                const p = document.createElement("p");
+                p.textContent = para;
+                apercu.appendChild(p);
+            });
+            zone.appendChild(apercu);
+        } catch (err) {
+            zone.textContent = "Erreur : " + err.message;
+        }
+    }
+
+    // ============================================================
+    // 4. Bible de l'univers (consultation pendant l'écriture)
+    // ============================================================
+
+    const bible = creerTiroir("Bible de l'univers");
+    let fichesEnCache = null;
+
+    btnBible.addEventListener("click", async function () {
+        if (!acteEnCours) return;
+        bible.ouvrir();
+        const corps = bible.corps;
+        if (!fichesEnCache) {
+            corps.innerHTML = '<p class="ks-liste-meta">Chargement…</p>';
+            try {
+                fichesEnCache = await chargerFiches();
+            } catch (err) {
+                corps.textContent = "Erreur : " + err.message;
+                return;
+            }
+        }
+        afficherBible("");
+    });
+
+    function afficherBible(recherche) {
+        const corps = bible.corps;
+        corps.innerHTML = "";
+
+        const champ = document.createElement("input");
+        champ.type = "search";
+        champ.placeholder = "Chercher un personnage, un lieu…";
+        champ.value = recherche;
+        champ.style.cssText = "width:100%;padding:9px 11px;margin-bottom:14px;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-family:Georgia,serif;font-size:15px;";
+        corps.appendChild(champ);
+
+        const liste = document.createElement("div");
+        corps.appendChild(liste);
+
+        function remplir() {
+            liste.innerHTML = "";
+            const q = champ.value.trim().toLowerCase();
+            const correspond = function (f) {
+                if (!q) return true;
+                return (f.nom + " " + (f.alias || []).join(" ") + " " + f.resume + " " + (f.tags || []).join(" "))
+                    .toLowerCase().indexOf(q) >= 0;
+            };
+            const dansArc = function (f) {
+                return (f.fiches_arcs || []).some(function (l) { return l.arc_id === acteEnCours.arc_id; });
+            };
+            const fiches = fichesEnCache.filter(correspond);
+            const liees = fiches.filter(dansArc);
+            const autres = fiches.filter(function (f) { return !dansArc(f); });
+
+            if (fichesEnCache.length === 0) {
+                const p = document.createElement("p");
+                p.innerHTML = 'Aucune fiche pour l\'instant. <a href="editer-fiche.html" target="_blank">Créer la première ↗</a>';
+                liste.appendChild(p);
+                return;
+            }
+
+            [["Dans cet arc", liees], [q ? "Autres résultats" : "Toutes les autres", autres]].forEach(function (groupe) {
+                if (!groupe[1].length) return;
+                const t = document.createElement("p");
+                t.className = "ks-notes-titre";
+                t.style.marginTop = "10px";
+                t.textContent = groupe[0] + " (" + groupe[1].length + ")";
+                liste.appendChild(t);
+                groupe[1].forEach(function (f) { liste.appendChild(construireFicheCompacte(f)); });
+            });
+        }
+
+        champ.addEventListener("input", remplir);
+        remplir();
+        champ.focus();
+    }
+
+    function construireFicheCompacte(f) {
+        const item = document.createElement("div");
+        item.className = "ks-liste-item";
+        const nom = document.createElement("strong");
+        nom.textContent = f.nom;
+        item.appendChild(nom);
+        const type = document.createElement("span");
+        type.className = "ks-pastille";
+        type.style.marginLeft = "8px";
+        type.textContent = f.type;
+        item.appendChild(type);
+        if (f.alias && f.alias.length) {
+            const al = document.createElement("span");
+            al.className = "ks-liste-meta";
+            al.textContent = "Aussi : " + f.alias.join(", ");
+            item.appendChild(al);
+        }
+        if (f.resume) {
+            const r = document.createElement("div");
+            r.style.cssText = "margin-top:6px;white-space:pre-wrap;";
+            r.textContent = f.resume;
+            item.appendChild(r);
+        }
+        const detail = document.createElement("div");
+        detail.className = "ks-apercu";
+        detail.style.display = "none";
+        item.appendChild(detail);
+
+        const liens = document.createElement("div");
+        liens.style.marginTop = "6px";
+        const plus = document.createElement("a");
+        plus.href = "#";
+        plus.textContent = "Voir tout";
+        plus.addEventListener("click", async function (e) {
+            e.preventDefault();
+            if (detail.style.display === "block") { detail.style.display = "none"; plus.textContent = "Voir tout"; return; }
+            detail.style.display = "block";
+            plus.textContent = "Replier";
+            detail.textContent = "Chargement…";
+            try {
+                const complet = await chargerFiche(f.id);
+                detail.textContent = htmlVersTexte(complet.contenu) || "(Fiche sans texte détaillé.)";
+                detail.style.whiteSpace = "pre-wrap";
+            } catch (err) { detail.textContent = "Erreur : " + err.message; }
+        });
+        liens.appendChild(plus);
+        liens.appendChild(document.createTextNode(" · "));
+        const ouvrir = document.createElement("a");
+        ouvrir.href = "editer-fiche.html#" + f.id;
+        ouvrir.target = "_blank";
+        ouvrir.rel = "noopener";
+        ouvrir.textContent = "Modifier ↗";
+        liens.appendChild(ouvrir);
+        item.appendChild(liens);
+        return item;
+    }
 
     charger();
 </script>

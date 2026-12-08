@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Éditer un arc — Krieg Senki</title>
+    <link href="data/admin.css" rel="stylesheet">
     <style>
         :root {
             --bg: #17131d;
@@ -334,6 +335,7 @@
         @media (max-width: 700px) {
             main { padding: 30px 14px 40px; }
             .carte { padding: 36px 22px 28px; }
+            .annexe { padding: 20px 18px; }
             .carte .coin { width: 44px; height: 44px; }
             .carte .coin.tl { top: -12px; left: -12px; }
             .carte .coin.tr { top: -12px; right: -12px; }
@@ -346,6 +348,37 @@
             .btn { padding: 8px 14px; font-size: 12px; }
             .carte-sous-titre { font-size: 18px; }
         }
+
+        /* ---- Annexes privées : notes, fiches, actes ---- */
+        .annexe {
+            margin-top: 26px;
+            padding: 24px 28px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+        .annexe .ks-notes { margin-top: 0; }
+        .annexe-titre {
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--silver);
+            margin: 0 0 10px;
+        }
+        .annexe-ligne {
+            display: flex;
+            gap: 10px;
+            align-items: baseline;
+            flex-wrap: wrap;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(168, 168, 184, 0.08);
+            font-size: 14px;
+        }
+        .annexe-ligne:last-child { border-bottom: none; }
+        .annexe-ligne a { color: var(--heading); text-decoration: none; }
+        .annexe-ligne a:hover { color: var(--red-bright); }
+        .annexe-ligne .meta { color: var(--text-soft); font-size: 12px; font-family: Consolas, monospace; }
+        .annexe-total { color: var(--alice); font-size: 14px; margin: 0 0 10px; }
     </style>
 </head>
 <body>
@@ -577,6 +610,21 @@
             <span id="derniere-maj"></span>
         </div>
     </div>
+
+    <section class="annexe" id="annexe-actes">
+        <p class="annexe-titre">Actes de l'arc</p>
+        <p class="annexe-total" id="total-arc"></p>
+        <div id="liste-actes-arc"></div>
+    </section>
+
+    <section class="annexe">
+        <div id="notes-arc"></div>
+    </section>
+
+    <section class="annexe">
+        <p class="annexe-titre">Fiches de la bible liées à cet arc</p>
+        <div id="fiches-arc"></div>
+    </section>
 </main>
 
 <!-- BANDEAU DÉCORATIF BAS -->
@@ -679,6 +727,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="data/config.js"></script>
 <script src="data/api.js"></script>
+<script src="data/admin.js"></script>
 <script>
     const messageEl = document.getElementById("message");
     const inputTitre = document.getElementById("input-titre");
@@ -797,6 +846,7 @@
             cacherMessage();
             majCompteur();
             marquerEnregistre();
+            chargerAnnexes(arc);
         } catch (err) {
             console.error(err);
             afficherMessage("Erreur de chargement : " + err.message, "error");
@@ -850,6 +900,80 @@
         } finally {
             btnSave.disabled = false;
             btnSave.textContent = "Enregistrer";
+        }
+    }
+
+    // ---------- Annexes privées ----------
+    async function chargerAnnexes(arc) {
+        monterNotes(document.getElementById("notes-arc"), {
+            titre: "Notes d'auteur sur l'arc (privées)",
+            arcId: arc.id
+        });
+
+        const listeActes = document.getElementById("liste-actes-arc");
+        const totalArc = document.getElementById("total-arc");
+        try {
+            const actes = await chargerActesResumeParArc(arc.id);
+            const total = actes.reduce(function (s, a) { return s + (a.nb_mots || 0); }, 0);
+            totalArc.textContent = pluriel(total, "mot") + " dans " + pluriel(actes.length, "acte");
+            listeActes.innerHTML = "";
+            actes.forEach(function (a) {
+                const ligne = document.createElement("div");
+                ligne.className = "annexe-ligne";
+                const lien = document.createElement("a");
+                lien.href = "editer-acte.html#" + encodeURIComponent(a.id);
+                lien.textContent = "Acte " + a.numero + " : " + a.titre;
+                ligne.appendChild(lien);
+                const meta = document.createElement("span");
+                meta.className = "meta";
+                meta.textContent = pluriel(a.nb_mots || 0, "mot") + " · " + a.statut;
+                ligne.appendChild(meta);
+                listeActes.appendChild(ligne);
+            });
+            const exp = document.createElement("div");
+            exp.className = "annexe-ligne";
+            const lienExport = document.createElement("a");
+            lienExport.href = "exporter.html#" + encodeURIComponent(arc.id);
+            lienExport.textContent = "Exporter cet arc (PDF, EPUB) →";
+            exp.appendChild(lienExport);
+            listeActes.appendChild(exp);
+        } catch (err) {
+            listeActes.textContent = "Erreur : " + err.message;
+        }
+
+        const zoneFiches = document.getElementById("fiches-arc");
+        try {
+            const fiches = await chargerFichesDeArc(arc.id);
+            zoneFiches.innerHTML = "";
+            if (fiches.length === 0) {
+                const p = document.createElement("p");
+                p.className = "meta";
+                p.style.color = "var(--text-soft)";
+                p.textContent = "Aucune fiche liée. Tu peux lier un personnage ou un lieu à cet arc depuis sa fiche.";
+                zoneFiches.appendChild(p);
+            }
+            fiches.sort(function (a, b) { return a.nom.localeCompare(b.nom, "fr"); }).forEach(function (f) {
+                const ligne = document.createElement("div");
+                ligne.className = "annexe-ligne";
+                const lien = document.createElement("a");
+                lien.href = "editer-fiche.html#" + f.id;
+                lien.textContent = f.nom;
+                ligne.appendChild(lien);
+                const meta = document.createElement("span");
+                meta.className = "meta";
+                meta.textContent = f.type + (f.resume ? " · " + f.resume.slice(0, 90) + (f.resume.length > 90 ? "…" : "") : "");
+                ligne.appendChild(meta);
+                zoneFiches.appendChild(ligne);
+            });
+            const nouvelle = document.createElement("div");
+            nouvelle.className = "annexe-ligne";
+            const lienNouvelle = document.createElement("a");
+            lienNouvelle.href = "editer-fiche.html#nouvelle:" + encodeURIComponent(arc.id);
+            lienNouvelle.textContent = "+ Nouvelle fiche pour cet arc";
+            nouvelle.appendChild(lienNouvelle);
+            zoneFiches.appendChild(nouvelle);
+        } catch (err) {
+            zoneFiches.textContent = "Erreur : " + err.message;
         }
     }
 

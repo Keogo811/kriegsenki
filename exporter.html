@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exporter un arc — Krieg Senki</title>
+    <link href="data/admin.css" rel="stylesheet">
+    <style>
+        .options {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 20px 20px;
+            margin-bottom: 24px;
+        }
+        .cases { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 4px; }
+        .cases label { display: flex; gap: 6px; align-items: center; font-size: 14px; cursor: pointer; }
+        .cases input { accent-color: #b01828; width: 16px; height: 16px; }
+        .boutons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+        .resume { color: var(--text-soft); font-size: 13px; margin-top: 12px; }
+        .message { padding: 12px 16px; border-radius: 4px; font-size: 14px; margin-bottom: 18px; display: none; }
+        .message.visible { display: block; }
+        .message.error { background: rgba(140, 26, 40, 0.15); border-left: 3px solid var(--red-bright); color: #e0a8a8; }
+
+        /* ---- Aperçu du livre (sert aussi à l'impression) ---- */
+        #livre {
+            background: #f7f3ee;
+            color: #1d1a20;
+            padding: 50px 56px;
+            border-radius: 4px;
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 17px;
+            line-height: 1.7;
+        }
+        #livre .page-titre { text-align: center; padding: 80px 0 60px; }
+        #livre .page-titre h1 { font-weight: normal; font-size: 34px; letter-spacing: 2px; margin: 0 0 18px; color: #1d1a20; }
+        #livre .page-titre p { text-align: center; }
+        #livre .page-titre .description { font-style: italic; color: #4a4450; max-width: 520px; margin: 0 auto; }
+        #livre .page-titre .auteur { margin-top: 40px; letter-spacing: 3px; text-transform: uppercase; font-size: 13px; color: #6a6070; }
+        #livre .synopsis { white-space: pre-line; font-style: italic; color: #3a3440; margin-bottom: 30px; }
+        #livre h2 { font-weight: normal; text-align: center; font-size: 24px; margin: 60px 0 30px; color: #1d1a20; }
+        #livre p { margin: 0 0 0.9em; text-align: justify; hyphens: auto; }
+        #livre blockquote { margin: 1em 2em; font-style: italic; }
+        #livre a { color: inherit; }
+
+        @media (max-width: 700px) {
+            #livre { padding: 26px 18px; font-size: 16px; }
+        }
+
+        @media print {
+            @page { margin: 2.2cm 2cm; }
+            body.page-admin { background: #fff; }
+            body.page-admin header, .ks-nav, .intro, .options, .message { display: none !important; }
+            body.page-admin main { max-width: none; padding: 0; }
+            #livre { background: #fff; color: #000; padding: 0; font-size: 12pt; border-radius: 0; }
+            #livre .page-titre { padding-top: 30vh; page-break-after: always; break-after: page; }
+            #livre .synopsis { page-break-after: always; break-after: page; }
+            #livre h2 { page-break-before: always; break-before: page; margin-top: 3cm; }
+            #livre p { orphans: 3; widows: 3; }
+        }
+    </style>
+</head>
+<body class="page-admin">
+
+<header>
+    <div class="header-titre">Exporter un arc</div>
+    <div class="header-actions">
+        <span class="header-user" id="header-user"></span>
+        <button class="btn small" id="logout-btn">Déconnexion</button>
+    </div>
+</header>
+
+<main>
+    <p class="intro">Pour relire sur liseuse (EPUB), imprimer ou garder une copie (PDF), ou ré-importer plus tard (.txt).</p>
+    <div class="message" id="message"></div>
+
+    <div class="options">
+        <label class="champ-label" for="select-arc">Arc</label>
+        <select id="select-arc"></select>
+
+        <label class="champ-label" for="input-auteur">Nom d'auteur</label>
+        <input type="text" id="input-auteur" placeholder="Affiché sur la page de titre">
+
+        <label class="champ-label">Actes à inclure</label>
+        <div class="cases">
+            <label><input type="checkbox" value="publie" class="statut" checked> Publiés</label>
+            <label><input type="checkbox" value="redaction" class="statut" checked> En rédaction</label>
+            <label><input type="checkbox" value="brouillon" class="statut" checked> Brouillons</label>
+            <label><input type="checkbox" id="avec-synopsis" checked> Synopsis</label>
+        </div>
+
+        <div class="boutons">
+            <button class="btn primary" id="btn-pdf" type="button">Imprimer / PDF</button>
+            <button class="btn primary" id="btn-epub" type="button">Télécharger l'EPUB</button>
+            <button class="btn" id="btn-txt" type="button">Télécharger le .txt</button>
+        </div>
+        <p class="resume" id="resume"></p>
+    </div>
+
+    <div id="livre"><p>Chargement…</p></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="data/config.js"></script>
+<script src="data/api.js"></script>
+<script src="data/admin.js"></script>
+<script>
+    const selectArc = document.getElementById("select-arc");
+    const inputAuteur = document.getElementById("input-auteur");
+    const caseSynopsis = document.getElementById("avec-synopsis");
+    const livre = document.getElementById("livre");
+    const resume = document.getElementById("resume");
+    const messageEl = document.getElementById("message");
+
+    let donnees = null; // { arc, actes }
+
+    function afficherMessage(texte) {
+        messageEl.textContent = texte;
+        messageEl.className = "message visible error";
+    }
+
+    // Anciens textes importés en brut : on les transforme en paragraphes
+    function texteVersHtml(texte) {
+        if (/<[a-z][\s\S]*>/i.test(texte)) return texte;
+        return texte.split(/\r?\n\s*\r?\n/)
+            .map(function (p) { return p.trim(); })
+            .filter(Boolean)
+            .map(function (p) {
+                return "<p>" + p.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>") + "</p>";
+            }).join("");
+    }
+
+    // Ne garde que les balises de mise en forme (aucun script, aucun style)
+    const BALISES_PERMISES = ["P", "BR", "STRONG", "B", "EM", "I", "U", "S", "H1", "H2", "H3", "BLOCKQUOTE", "UL", "OL", "LI", "A", "SPAN"];
+    function nettoyerHtml(html) {
+        const doc = new DOMParser().parseFromString("<div>" + texteVersHtml(html || "") + "</div>", "text/html");
+        const racine = doc.body.firstChild;
+
+        function nettoyer(noeud) {
+            Array.from(noeud.childNodes).forEach(function (enfant) {
+                if (enfant.nodeType === 3) return;
+                if (enfant.nodeType !== 1) { noeud.removeChild(enfant); return; }
+                // Quill 2 écrit les listes à puces en <ol><li data-list="bullet">
+                if (enfant.tagName === "OL") {
+                    const items = Array.from(enfant.children);
+                    if (items.length && items.every(function (li) { return li.getAttribute("data-list") === "bullet"; })) {
+                        const ul = doc.createElement("ul");
+                        while (enfant.firstChild) ul.appendChild(enfant.firstChild);
+                        noeud.replaceChild(ul, enfant);
+                        enfant = ul;
+                    }
+                }
+                nettoyer(enfant); // d'abord les descendants
+                if (BALISES_PERMISES.indexOf(enfant.tagName) < 0) {
+                    // Balise non permise : on garde son texte, on retire la balise
+                    while (enfant.firstChild) noeud.insertBefore(enfant.firstChild, enfant);
+                    noeud.removeChild(enfant);
+                    return;
+                }
+                Array.from(enfant.attributes).forEach(function (att) {
+                    if (!(enfant.tagName === "A" && att.name === "href" && /^https?:/i.test(att.value))) {
+                        enfant.removeAttribute(att.name);
+                    }
+                });
+            });
+        }
+        nettoyer(racine);
+
+        // Lignes vides de Quill (<p><br></p>) : inutiles dans un livre
+        racine.querySelectorAll("p").forEach(function (p) {
+            if (!p.textContent.trim()) p.remove();
+        });
+        return racine;
+    }
+
+    function actesChoisis() {
+        const statuts = Array.from(document.querySelectorAll(".statut:checked")).map(function (c) { return c.value; });
+        return donnees.actes.filter(function (a) { return statuts.indexOf(a.statut) >= 0; });
+    }
+
+    function auteur() {
+        return inputAuteur.value.trim();
+    }
+
+    // ---------- Aperçu (et impression) ----------
+    function construireApercu() {
+        if (!donnees) return;
+        const arc = donnees.arc;
+        const actes = actesChoisis();
+        livre.innerHTML = "";
+
+        const titre = document.createElement("div");
+        titre.className = "page-titre";
+        const h1 = document.createElement("h1");
+        h1.textContent = arc.titre;
+        titre.appendChild(h1);
+        if (arc.description) {
+            const d = document.createElement("p");
+            d.className = "description";
+            d.textContent = arc.description;
+            titre.appendChild(d);
+        }
+        if (auteur()) {
+            const a = document.createElement("p");
+            a.className = "auteur";
+            a.textContent = auteur();
+            titre.appendChild(a);
+        }
+        livre.appendChild(titre);
+
+        if (caseSynopsis.checked && arc.synopsis) {
+            const s = document.createElement("div");
+            s.className = "synopsis";
+            s.textContent = arc.synopsis;
+            livre.appendChild(s);
+        }
+
+        actes.forEach(function (acte) {
+            const h2 = document.createElement("h2");
+            h2.textContent = acte.titre;
+            livre.appendChild(h2);
+            const corps = nettoyerHtml(acte.contenu);
+            while (corps.firstChild) livre.appendChild(corps.firstChild);
+        });
+
+        const mots = actes.reduce(function (t, a) { return t + (a.nb_mots || 0); }, 0);
+        resume.textContent = pluriel(actes.length, "acte") + " · " + pluriel(mots, "mot") +
+            " · environ " + pluriel(Math.max(1, Math.round(mots / 250)), "page") + " de livre";
+    }
+
+    // ---------- Fichiers ----------
+    function nomFichier(extension) {
+        const base = (donnees.arc.titre || donnees.arc.id)
+            .normalize("NFD").replace(/[̀-ͯ]/g, "")
+            .replace(/[^A-Za-z0-9 _-]+/g, "").trim().replace(/\s+/g, " ") || "arc";
+        return base + "." + extension;
+    }
+
+    function telecharger(contenu, nom, type) {
+        const blob = contenu instanceof Blob ? contenu : new Blob([contenu], { type: type });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = nom;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+    }
+
+    // .txt au format de importer.py : le synopsis, puis une ligne "Acte …" par acte
+    function exporterTxt() {
+        const arc = donnees.arc;
+        const morceaux = [];
+        if (caseSynopsis.checked && arc.synopsis) morceaux.push(arc.synopsis.trim());
+        actesChoisis().forEach(function (acte, i) {
+            const titre = /^\s*acte\b/i.test(acte.titre) ? acte.titre.trim() : "Acte " + (i + 1) + " : " + acte.titre.trim();
+            morceaux.push(titre + "\n\n" + htmlVersTexte(texteVersHtml(acte.contenu || "")));
+        });
+        telecharger(morceaux.join("\n\n\n") + "\n", nomFichier("txt"), "text/plain;charset=utf-8");
+    }
+
+    // ---------- EPUB (format des liseuses) ----------
+    function echapperXml(t) {
+        return String(t || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function versXhtml(racine) {
+        const serialiseur = new XMLSerializer();
+        return Array.from(racine.childNodes).map(function (n) {
+            return n.nodeType === 3 ? echapperXml(n.textContent) : serialiseur.serializeToString(n);
+        }).join("\n");
+    }
+
+    function pageXhtml(titre, corps) {
+        return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+            '<!DOCTYPE html>\n' +
+            '<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="fr" lang="fr">\n' +
+            '<head><meta charset="UTF-8"/><title>' + echapperXml(titre) + '</title>' +
+            '<link rel="stylesheet" type="text/css" href="style.css"/></head>\n<body>\n' + corps + '\n</body>\n</html>\n';
+    }
+
+    function exporterEpub() {
+        const arc = donnees.arc;
+        const actes = actesChoisis();
+        const identifiant = "urn:uuid:" + (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+        const maintenant = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+
+        const fichiers = [];
+        const pages = []; // { id, fichier, titre }
+
+        fichiers.push({ nom: "mimetype", contenu: "application/epub+zip" });
+        fichiers.push({ nom: "META-INF/container.xml", contenu:
+            '<?xml version="1.0" encoding="UTF-8"?>\n' +
+            '<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">\n' +
+            '  <rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles>\n' +
+            '</container>\n' });
+
+        fichiers.push({ nom: "OEBPS/style.css", contenu:
+            "body { font-family: Georgia, serif; line-height: 1.6; margin: 0 5%; }\n" +
+            "h1 { text-align: center; font-weight: normal; margin-top: 30%; }\n" +
+            "h2 { text-align: center; font-weight: normal; margin: 2em 0 1.5em; page-break-before: always; }\n" +
+            "p { text-indent: 1.2em; margin: 0 0 0.4em; text-align: justify; }\n" +
+            ".centre, .centre p { text-align: center; text-indent: 0; }\n" +
+            ".synopsis p { font-style: italic; text-indent: 0; margin-bottom: 0.8em; }\n" +
+            "blockquote { margin: 1em 2em; font-style: italic; }\n" });
+
+        let titreCorps = '<h1>' + echapperXml(arc.titre) + '</h1>';
+        if (arc.description) titreCorps += '\n<div class="centre"><p><em>' + echapperXml(arc.description) + '</em></p></div>';
+        if (auteur()) titreCorps += '\n<div class="centre"><p>' + echapperXml(auteur()) + '</p></div>';
+        pages.push({ id: "titre", fichier: "titre.xhtml", titre: arc.titre });
+        fichiers.push({ nom: "OEBPS/titre.xhtml", contenu: pageXhtml(arc.titre, titreCorps) });
+
+        if (caseSynopsis.checked && arc.synopsis) {
+            const paras = arc.synopsis.split(/\n\s*\n|\n/).map(function (p) { return p.trim(); }).filter(Boolean)
+                .map(function (p) { return "<p>" + echapperXml(p) + "</p>"; }).join("\n");
+            pages.push({ id: "synopsis", fichier: "synopsis.xhtml", titre: "Synopsis" });
+            fichiers.push({ nom: "OEBPS/synopsis.xhtml", contenu: pageXhtml("Synopsis", '<div class="synopsis">' + paras + '</div>') });
+        }
+
+        actes.forEach(function (acte, i) {
+            const id = "acte" + (i + 1);
+            const corps = '<h2 id="' + id + '">' + echapperXml(acte.titre) + '</h2>\n' + versXhtml(nettoyerHtml(acte.contenu));
+            pages.push({ id: id, fichier: id + ".xhtml", titre: acte.titre });
+            fichiers.push({ nom: "OEBPS/" + id + ".xhtml", contenu: pageXhtml(acte.titre, corps) });
+        });
+
+        const nav = '<nav epub:type="toc" id="toc"><h1>Sommaire</h1><ol>\n' +
+            pages.map(function (p) { return '  <li><a href="' + p.fichier + '">' + echapperXml(p.titre) + '</a></li>'; }).join("\n") +
+            '\n</ol></nav>';
+        fichiers.push({ nom: "OEBPS/nav.xhtml", contenu: pageXhtml("Sommaire", nav) });
+
+        // Ancienne table des matières, pour les liseuses plus anciennes
+        fichiers.push({ nom: "OEBPS/toc.ncx", contenu:
+            '<?xml version="1.0" encoding="UTF-8"?>\n' +
+            '<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">\n' +
+            '<head><meta name="dtb:uid" content="' + identifiant + '"/></head>\n' +
+            '<docTitle><text>' + echapperXml(arc.titre) + '</text></docTitle>\n<navMap>\n' +
+            pages.map(function (p, i) {
+                return '<navPoint id="np' + (i + 1) + '" playOrder="' + (i + 1) + '"><navLabel><text>' + echapperXml(p.titre) +
+                    '</text></navLabel><content src="' + p.fichier + '"/></navPoint>';
+            }).join("\n") + '\n</navMap>\n</ncx>\n' });
+
+        fichiers.push({ nom: "OEBPS/content.opf", contenu:
+            '<?xml version="1.0" encoding="UTF-8"?>\n' +
+            '<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid" xml:lang="fr">\n' +
+            '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">\n' +
+            '  <dc:identifier id="uid">' + identifiant + '</dc:identifier>\n' +
+            '  <dc:title>' + echapperXml(arc.titre) + '</dc:title>\n' +
+            '  <dc:language>fr</dc:language>\n' +
+            (auteur() ? '  <dc:creator>' + echapperXml(auteur()) + '</dc:creator>\n' : '') +
+            (arc.description ? '  <dc:description>' + echapperXml(arc.description) + '</dc:description>\n' : '') +
+            '  <meta property="dcterms:modified">' + maintenant + '</meta>\n' +
+            '</metadata>\n<manifest>\n' +
+            '  <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>\n' +
+            '  <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>\n' +
+            '  <item id="css" href="style.css" media-type="text/css"/>\n' +
+            pages.map(function (p) { return '  <item id="' + p.id + '" href="' + p.fichier + '" media-type="application/xhtml+xml"/>'; }).join("\n") +
+            '\n</manifest>\n<spine toc="ncx">\n' +
+            pages.map(function (p) { return '  <itemref idref="' + p.id + '"/>'; }).join("\n") +
+            '\n</spine>\n</package>\n' });
+
+        telecharger(creerZip(fichiers), nomFichier("epub"), "application/epub+zip");
+    }
+
+    // ---------- Petit créateur de ZIP (sans compression, suffisant pour un EPUB) ----------
+    const TABLE_CRC = (function () {
+        const t = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+            let c = n;
+            for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+            t[n] = c >>> 0;
+        }
+        return t;
+    })();
+
+    function crc32(octets) {
+        let c = 0xFFFFFFFF;
+        for (let i = 0; i < octets.length; i++) c = TABLE_CRC[(c ^ octets[i]) & 0xFF] ^ (c >>> 8);
+        return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function creerZip(fichiers) {
+        const encodeur = new TextEncoder();
+        const morceaux = [];
+        const central = [];
+        let position = 0;
+        const d = new Date();
+        const heureDos = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+        const dateDos = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+
+        fichiers.forEach(function (f) {
+            const nom = encodeur.encode(f.nom);
+            const donneesF = encodeur.encode(f.contenu);
+            const crc = crc32(donneesF);
+
+            const entete = new DataView(new ArrayBuffer(30));
+            entete.setUint32(0, 0x04034b50, true);
+            entete.setUint16(4, 20, true);
+            entete.setUint16(6, 0x0800, true); // noms en UTF-8
+            entete.setUint16(8, 0, true);      // pas de compression
+            entete.setUint16(10, heureDos, true);
+            entete.setUint16(12, dateDos, true);
+            entete.setUint32(14, crc, true);
+            entete.setUint32(18, donneesF.length, true);
+            entete.setUint32(22, donneesF.length, true);
+            entete.setUint16(26, nom.length, true);
+            entete.setUint16(28, 0, true);
+            morceaux.push(new Uint8Array(entete.buffer), nom, donneesF);
+
+            const c = new DataView(new ArrayBuffer(46));
+            c.setUint32(0, 0x02014b50, true);
+            c.setUint16(4, 20, true);
+            c.setUint16(6, 20, true);
+            c.setUint16(8, 0x0800, true);
+            c.setUint16(10, 0, true);
+            c.setUint16(12, heureDos, true);
+            c.setUint16(14, dateDos, true);
+            c.setUint32(16, crc, true);
+            c.setUint32(20, donneesF.length, true);
+            c.setUint32(24, donneesF.length, true);
+            c.setUint16(28, nom.length, true);
+            c.setUint32(42, position, true);
+            central.push(new Uint8Array(c.buffer), nom);
+
+            position += 30 + nom.length + donneesF.length;
+        });
+
+        const tailleCentral = central.reduce(function (t, m) { return t + m.length; }, 0);
+        const fin = new DataView(new ArrayBuffer(22));
+        fin.setUint32(0, 0x06054b50, true);
+        fin.setUint16(8, fichiers.length, true);
+        fin.setUint16(10, fichiers.length, true);
+        fin.setUint32(12, tailleCentral, true);
+        fin.setUint32(16, position, true);
+
+        return new Blob(morceaux.concat(central, [new Uint8Array(fin.buffer)]), { type: "application/epub+zip" });
+    }
+
+    // ---------- Chargement ----------
+    async function chargerArcChoisi() {
+        livre.innerHTML = "<p>Chargement…</p>";
+        try {
+            donnees = await chargerArcPourExport(selectArc.value);
+            if (!donnees) { afficherMessage("Arc introuvable."); return; }
+            history.replaceState(null, "", "exporter.html#" + encodeURIComponent(selectArc.value));
+            document.title = "Exporter « " + donnees.arc.titre + " » — Krieg Senki";
+            construireApercu();
+        } catch (err) {
+            afficherMessage("Erreur : " + err.message);
+        }
+    }
+
+    selectArc.addEventListener("change", chargerArcChoisi);
+    document.querySelectorAll(".statut, #avec-synopsis").forEach(function (c) { c.addEventListener("change", construireApercu); });
+    inputAuteur.addEventListener("input", function () {
+        ecrireLocal("ks-auteur", inputAuteur.value);
+        construireApercu();
+    });
+    document.getElementById("btn-pdf").addEventListener("click", function () { if (donnees) window.print(); });
+    document.getElementById("btn-epub").addEventListener("click", function () { if (donnees) exporterEpub(); });
+    document.getElementById("btn-txt").addEventListener("click", function () { if (donnees) exporterTxt(); });
+
+    (async function init() {
+        const user = await initPageAdmin();
+        if (!user) return;
+        inputAuteur.value = lireLocal("ks-auteur") || "";
+        try {
+            const arcs = await chargerArcsTous();
+            if (!arcs.length) { livre.innerHTML = "<p>Aucun arc.</p>"; return; }
+            arcs.forEach(function (a) {
+                const opt = document.createElement("option");
+                opt.value = a.id;
+                opt.textContent = a.titre;
+                selectArc.appendChild(opt);
+            });
+            const demande = decodeURIComponent(window.location.hash.slice(1));
+            if (demande && arcs.some(function (a) { return a.id === demande; })) selectArc.value = demande;
+            await chargerArcChoisi();
+        } catch (err) {
+            afficherMessage("Erreur : " + err.message);
+        }
+    })();
+</script>
+</body>
+</html>

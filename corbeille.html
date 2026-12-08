@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corbeille — Krieg Senki</title>
+    <link href="data/admin.css" rel="stylesheet">
+    <style>
+        .supprime {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--silver-soft);
+            border-radius: 4px;
+        }
+        .supprime-infos { flex: 1 1 260px; min-width: 0; }
+        .supprime-titre { display: block; color: var(--heading); font-size: 16px; }
+        .supprime-meta { display: block; color: var(--text-soft); font-size: 12px; font-family: Consolas, monospace; }
+        .supprime-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .message { padding: 12px 16px; border-radius: 4px; font-size: 14px; margin-bottom: 18px; display: none; }
+        .message.visible { display: block; }
+        .message.error { background: rgba(140, 26, 40, 0.15); border-left: 3px solid var(--red-bright); color: #e0a8a8; }
+        .message.success { background: rgba(160, 184, 208, 0.1); border-left: 3px solid var(--alice); color: var(--alice); }
+    </style>
+</head>
+<body class="page-admin">
+
+<header>
+    <div class="header-titre">Corbeille</div>
+    <div class="header-actions">
+        <span class="header-user" id="header-user"></span>
+        <button class="btn small" id="logout-btn">Déconnexion</button>
+    </div>
+</header>
+
+<main>
+    <p class="intro">Chaque acte supprimé (seul, ou avec son arc) est gardé ici. Tu peux le restaurer : il revient dans son arc, en brouillon.</p>
+    <div class="message" id="message"></div>
+    <div id="liste"><p class="vide">Chargement…</p></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="data/config.js"></script>
+<script src="data/api.js"></script>
+<script src="data/admin.js"></script>
+<script>
+    const liste = document.getElementById("liste");
+    const messageEl = document.getElementById("message");
+    const apercu = creerTiroir("Acte supprimé");
+
+    function afficherMessage(texte, type) {
+        messageEl.textContent = texte;
+        messageEl.className = "message visible " + type;
+    }
+
+    async function charger() {
+        try {
+            const supprimes = await chargerActesSupprimes();
+            liste.innerHTML = "";
+            if (!supprimes.length) {
+                liste.innerHTML = '<p class="vide">La corbeille est vide.</p>';
+                return;
+            }
+            supprimes.forEach(function (v) { liste.appendChild(construireLigne(v)); });
+        } catch (err) {
+            liste.innerHTML = "";
+            const p = document.createElement("p");
+            p.className = "vide";
+            p.textContent = "Erreur : " + err.message;
+            liste.appendChild(p);
+        }
+    }
+
+    function bouton(texte, action, principal) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn small" + (principal ? " primary" : "");
+        b.textContent = texte;
+        b.addEventListener("click", action);
+        return b;
+    }
+
+    function construireLigne(v) {
+        const ligne = document.createElement("div");
+        ligne.className = "supprime";
+
+        const infos = document.createElement("div");
+        infos.className = "supprime-infos";
+        const titre = document.createElement("span");
+        titre.className = "supprime-titre";
+        titre.textContent = (v.numero ? "Acte " + v.numero + " : " : "") + (v.titre || "(sans titre)");
+        const meta = document.createElement("span");
+        meta.className = "supprime-meta";
+        meta.textContent = (v.arc_titre || v.arc_id || "arc inconnu") + " · " + pluriel(v.nb_mots || 0, "mot") +
+            " · supprimé " + dateRelative(v.created_at);
+        infos.appendChild(titre);
+        infos.appendChild(meta);
+        ligne.appendChild(infos);
+
+        const actions = document.createElement("div");
+        actions.className = "supprime-actions";
+
+        actions.appendChild(bouton("Lire", async function () {
+            apercu.ouvrir();
+            apercu.corps.textContent = "Chargement…";
+            try {
+                const complet = await chargerVersion(v.id);
+                apercu.corps.innerHTML = "";
+                const t = document.createElement("p");
+                t.className = "ks-notes-titre";
+                t.textContent = complet.titre || "";
+                apercu.corps.appendChild(t);
+                const zone = document.createElement("div");
+                zone.className = "ks-apercu";
+                zone.style.maxHeight = "none";
+                htmlVersTexte(complet.contenu).split(/\n{2,}/).forEach(function (para) {
+                    const p = document.createElement("p");
+                    p.textContent = para;
+                    zone.appendChild(p);
+                });
+                apercu.corps.appendChild(zone);
+            } catch (err) {
+                apercu.corps.textContent = "Erreur : " + err.message;
+            }
+        }));
+
+        actions.appendChild(bouton("Restaurer", async function () {
+            try {
+                const acte = await restaurerActeSupprime(v.id);
+                afficherMessage("« " + acte.titre + " » est revenu dans son arc, en brouillon.", "success");
+                await charger();
+            } catch (err) {
+                afficherMessage(err.message, "error");
+            }
+        }, true));
+
+        actions.appendChild(bouton("Effacer", async function () {
+            if (!confirm("Effacer définitivement « " + (v.titre || "cet acte") + " » ? Il ne pourra plus être restauré.")) return;
+            try {
+                await oublierVersion(v.id);
+                ligne.remove();
+            } catch (err) {
+                afficherMessage(err.message, "error");
+            }
+        }));
+
+        ligne.appendChild(actions);
+        return ligne;
+    }
+
+    (async function init() {
+        const user = await initPageAdmin();
+        if (!user) return;
+        await charger();
+    })();
+</script>
+</body>
+</html>

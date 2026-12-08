@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiche — Bible — Krieg Senki</title>
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
+    <link href="data/admin.css" rel="stylesheet">
+    <style>
+        .ligne-double { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; }
+        #input-nom { font-size: 22px; border-left: 3px solid var(--red); }
+        #input-resume { min-height: 70px; }
+        .save-status { font-size: 12px; color: var(--text-soft); font-style: italic; }
+        .save-status.saved { color: var(--alice); }
+        .save-status.unsaved { color: #e0a8b0; }
+
+        .message { padding: 12px 16px; border-radius: 4px; font-size: 14px; margin-bottom: 18px; display: none; }
+        .message.visible { display: block; }
+        .message.error { background: rgba(140, 26, 40, 0.15); border-left: 3px solid var(--red-bright); color: #e0a8a8; }
+        .message.success { background: rgba(160, 184, 208, 0.1); border-left: 3px solid var(--alice); color: var(--alice); }
+
+        /* Quill, aux couleurs du site */
+        .ql-toolbar.ql-snow {
+            background: rgba(28, 22, 36, 0.95);
+            border: 1px solid var(--border);
+            border-bottom: none;
+            border-radius: 4px 4px 0 0;
+        }
+        .ql-container.ql-snow {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 0 0 4px 4px;
+            font-family: Georgia, serif;
+            font-size: 16px;
+            color: var(--text);
+        }
+        .ql-editor { min-height: 260px; line-height: 1.75; }
+        .ql-editor.ql-blank::before { color: var(--text-soft); font-style: italic; }
+        .ql-snow .ql-stroke { stroke: var(--text); }
+        .ql-snow .ql-fill { fill: var(--text); }
+        .ql-snow .ql-picker { color: var(--text); }
+        .ql-snow .ql-picker-options { background: var(--card-bg); border-color: var(--border); }
+        .ql-snow button:hover .ql-stroke, .ql-snow button.ql-active .ql-stroke { stroke: var(--red-bright); }
+        .ql-snow .ql-tooltip { background: var(--card-bg); border-color: var(--border); color: var(--text); }
+        .ql-editor a { color: var(--alice); }
+
+        .arcs-liste {
+            max-height: 260px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 6px 10px;
+            background: var(--card-bg);
+        }
+        .arcs-liste label {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            padding: 5px 0;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .arcs-liste input { accent-color: #b01828; width: 16px; height: 16px; }
+        #filtre-arcs { margin-bottom: 8px; }
+
+        .mentions a { display: block; padding: 5px 0; color: var(--heading); text-decoration: none; font-size: 14px; border-bottom: 1px solid rgba(168,168,184,0.08); }
+        .mentions a:hover { color: var(--red-bright); }
+        .mentions .meta { color: var(--text-soft); font-size: 12px; font-family: Consolas, monospace; }
+
+        .actions-bas { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 30px; }
+
+        @media (max-width: 700px) {
+            .ligne-double { grid-template-columns: minmax(0, 1fr); gap: 0; }
+            #input-nom { font-size: 18px; }
+        }
+    </style>
+</head>
+<body class="page-admin">
+
+<header>
+    <div class="header-titre" id="titre-page">Fiche</div>
+    <div class="header-actions">
+        <span class="save-status" id="save-status"></span>
+        <a class="btn small" href="bible.html">← Bible</a>
+        <button class="btn small primary" id="btn-save">Enregistrer</button>
+    </div>
+</header>
+
+<main>
+    <div class="message" id="message"></div>
+
+    <div class="ligne-double">
+        <div>
+            <label class="champ-label" for="input-nom">Nom</label>
+            <input type="text" id="input-nom" placeholder="Nom du personnage, du lieu…">
+        </div>
+        <div>
+            <label class="champ-label" for="select-type">Type</label>
+            <select id="select-type">
+                <option value="personnage">Personnage</option>
+                <option value="lieu">Lieu</option>
+                <option value="groupe">Groupe / faction</option>
+                <option value="objet">Objet</option>
+                <option value="terme">Terme / concept</option>
+                <option value="autre">Autre</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="ligne-double">
+        <div>
+            <label class="champ-label" for="input-alias">Autres noms</label>
+            <input type="text" id="input-alias" placeholder="Surnoms, titres, orthographes… séparés par des virgules">
+            <span class="aide">Servent à la recherche et à retrouver les actes où la fiche est mentionnée.</span>
+        </div>
+        <div>
+            <label class="champ-label" for="input-tags">Tags</label>
+            <input type="text" id="input-tags" placeholder="Séparés par des virgules">
+        </div>
+    </div>
+
+    <label class="champ-label" for="input-resume">Résumé</label>
+    <textarea id="input-resume" placeholder="L'essentiel en deux ou trois phrases : ce que tu veux retrouver d'un coup d'œil en écrivant."></textarea>
+    <span class="aide">C'est ce texte qui s'affiche dans le panneau « Bible » de l'éditeur d'acte.</span>
+
+    <label class="champ-label">Détails</label>
+    <div id="editor"></div>
+    <span class="aide">Apparence, histoire, relations, règles, chronologie… tout ce qui doit rester cohérent.</span>
+
+    <label class="champ-label" for="filtre-arcs">Arcs où la fiche apparaît</label>
+    <input type="search" id="filtre-arcs" placeholder="Filtrer les arcs…" autocomplete="off">
+    <div class="arcs-liste" id="arcs-liste"></div>
+
+    <label class="champ-label">Mentions dans le texte</label>
+    <div class="mentions" id="mentions"><span class="aide">Enregistre la fiche pour chercher les actes qui la mentionnent.</span></div>
+
+    <div class="actions-bas">
+        <span class="aide" id="derniere-maj"></span>
+        <button class="btn small" id="btn-supprimer" type="button">Supprimer la fiche</button>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="data/config.js"></script>
+<script src="data/api.js"></script>
+<script src="data/admin.js"></script>
+<script>
+    const quill = new Quill('#editor', {
+        theme: 'snow',
+        placeholder: 'Écris les détails de la fiche…',
+        modules: {
+            toolbar: [
+                [{ 'header': [2, 3, false] }],
+                ['bold', 'italic'],
+                [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                ['blockquote', 'link'],
+                ['clean']
+            ]
+        }
+    });
+
+    const messageEl = document.getElementById("message");
+    const inputNom = document.getElementById("input-nom");
+    const selectType = document.getElementById("select-type");
+    const inputAlias = document.getElementById("input-alias");
+    const inputTags = document.getElementById("input-tags");
+    const inputResume = document.getElementById("input-resume");
+    const arcsListe = document.getElementById("arcs-liste");
+    const filtreArcs = document.getElementById("filtre-arcs");
+    const btnSave = document.getElementById("btn-save");
+    const btnSupprimer = document.getElementById("btn-supprimer");
+    const saveStatus = document.getElementById("save-status");
+    const zoneMentions = document.getElementById("mentions");
+    const derniereMaj = document.getElementById("derniere-maj");
+
+    let fiche = null;          // null tant que la fiche n'existe pas en base
+    let tousLesArcs = [];
+    let modifie = false;
+    let pret = false;
+
+    function afficherMessage(texte, type) {
+        messageEl.textContent = texte;
+        messageEl.className = "message visible " + type;
+    }
+    function cacherMessage() { messageEl.className = "message"; }
+
+    function marquerModifie() {
+        if (!pret) return;
+        modifie = true;
+        saveStatus.textContent = "Non enregistré";
+        saveStatus.className = "save-status unsaved";
+    }
+    function marquerEnregistre() {
+        modifie = false;
+        saveStatus.textContent = fiche ? "Enregistré" : "";
+        saveStatus.className = "save-status saved";
+    }
+
+    [inputNom, inputAlias, inputTags, inputResume].forEach(function (el) { el.addEventListener("input", marquerModifie); });
+    selectType.addEventListener("change", marquerModifie);
+    quill.on("text-change", marquerModifie);
+
+    function construireListeArcs(cochés) {
+        arcsListe.innerHTML = "";
+        if (!tousLesArcs.length) {
+            arcsListe.innerHTML = '<span class="aide">Aucun arc.</span>';
+            return;
+        }
+        tousLesArcs.forEach(function (arc) {
+            const label = document.createElement("label");
+            const box = document.createElement("input");
+            box.type = "checkbox";
+            box.value = arc.id;
+            box.checked = cochés.indexOf(arc.id) >= 0;
+            box.addEventListener("change", marquerModifie);
+            label.appendChild(box);
+            label.appendChild(document.createTextNode(arc.titre));
+            label.dataset.recherche = arc.titre.toLowerCase();
+            arcsListe.appendChild(label);
+        });
+    }
+
+    filtreArcs.addEventListener("input", function () {
+        const q = filtreArcs.value.trim().toLowerCase();
+        arcsListe.querySelectorAll("label").forEach(function (l) {
+            l.style.display = !q || l.dataset.recherche.indexOf(q) >= 0 ? "" : "none";
+        });
+    });
+
+    function arcsCoches() {
+        return Array.from(arcsListe.querySelectorAll("input:checked")).map(function (b) { return b.value; });
+    }
+
+    async function afficherMentions() {
+        if (!fiche) return;
+        zoneMentions.innerHTML = '<span class="aide">Recherche…</span>';
+        try {
+            const actes = await chercherMentions([fiche.nom].concat(fiche.alias || []));
+            zoneMentions.innerHTML = "";
+            if (!actes.length) {
+                zoneMentions.innerHTML = '<span class="aide">Aucun acte ne mentionne ce nom pour l\'instant.</span>';
+                return;
+            }
+            const titreArc = function (id) {
+                const a = tousLesArcs.find(function (x) { return x.id === id; });
+                return a ? a.titre : id;
+            };
+            const resume = document.createElement("span");
+            resume.className = "aide";
+            const arcsMentionnes = Array.from(new Set(actes.map(function (a) { return a.arc_id; })));
+            resume.textContent = pluriel(actes.length, "acte") + " dans " + pluriel(arcsMentionnes.length, "arc") + ".";
+            zoneMentions.appendChild(resume);
+
+            const nonLies = arcsMentionnes.filter(function (id) { return arcsCoches().indexOf(id) < 0; });
+            if (nonLies.length) {
+                const lier = document.createElement("button");
+                lier.type = "button";
+                lier.className = "btn small";
+                lier.style.margin = "8px 0";
+                lier.textContent = "Cocher les " + pluriel(nonLies.length, "arc") + " où elle est mentionnée";
+                lier.addEventListener("click", function () {
+                    arcsListe.querySelectorAll("input").forEach(function (b) {
+                        if (nonLies.indexOf(b.value) >= 0) b.checked = true;
+                    });
+                    marquerModifie();
+                    lier.remove();
+                });
+                zoneMentions.appendChild(lier);
+            }
+
+            actes.forEach(function (a) {
+                const lien = document.createElement("a");
+                lien.href = "editer-acte.html#" + encodeURIComponent(a.id);
+                lien.textContent = titreArc(a.arc_id) + " › Acte " + a.numero + " : " + a.titre + " ";
+                const meta = document.createElement("span");
+                meta.className = "meta";
+                meta.textContent = a.statut;
+                lien.appendChild(meta);
+                zoneMentions.appendChild(lien);
+            });
+        } catch (err) {
+            zoneMentions.textContent = "Erreur : " + err.message;
+        }
+    }
+
+    function remplir(f) {
+        inputNom.value = f.nom || "";
+        selectType.value = f.type || "personnage";
+        inputAlias.value = (f.alias || []).join(", ");
+        inputTags.value = (f.tags || []).join(", ");
+        inputResume.value = f.resume || "";
+        quill.clipboard.dangerouslyPasteHTML(f.contenu || "");
+        quill.history.clear();
+        document.getElementById("titre-page").textContent = f.nom ? f.nom : "Nouvelle fiche";
+        document.title = (f.nom || "Nouvelle fiche") + " — Bible — Krieg Senki";
+        if (f.updated_at) derniereMaj.textContent = "Modifiée le " + formaterDate(f.updated_at);
+    }
+
+    async function enregistrer() {
+        const nom = inputNom.value.trim();
+        if (!nom) {
+            afficherMessage("Le nom ne peut pas être vide.", "error");
+            inputNom.focus();
+            return;
+        }
+        const champs = {
+            nom: nom,
+            type: selectType.value,
+            alias: listeDepuisTexte(inputAlias.value),
+            tags: listeDepuisTexte(inputTags.value),
+            resume: inputResume.value.trim(),
+            contenu: quill.getText().trim() ? quill.root.innerHTML : ""
+        };
+        btnSave.disabled = true;
+        cacherMessage();
+        try {
+            if (fiche) {
+                fiche = await modifierFiche(fiche.id, champs);
+            } else {
+                fiche = await creerFiche(champs);
+                // L'adresse devient celle de la fiche, sans recharger la page
+                history.replaceState(null, "", "editer-fiche.html#" + fiche.id);
+            }
+            await definirArcsDeFiche(fiche.id, arcsCoches());
+            document.getElementById("titre-page").textContent = fiche.nom;
+            document.title = fiche.nom + " — Bible — Krieg Senki";
+            derniereMaj.textContent = "Modifiée à l'instant";
+            marquerEnregistre();
+            afficherMessage("Enregistré.", "success");
+            setTimeout(cacherMessage, 2000);
+            afficherMentions();
+        } catch (err) {
+            console.error(err);
+            afficherMessage("Erreur : " + err.message, "error");
+        } finally {
+            btnSave.disabled = false;
+        }
+    }
+
+    btnSave.addEventListener("click", enregistrer);
+    document.addEventListener("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+            e.preventDefault();
+            enregistrer();
+        }
+    });
+    window.addEventListener("beforeunload", function (e) {
+        if (modifie) { e.preventDefault(); e.returnValue = ""; }
+    });
+
+    btnSupprimer.addEventListener("click", async function () {
+        if (!fiche) { window.location.href = "bible.html"; return; }
+        if (!confirm("Supprimer définitivement la fiche « " + fiche.nom + " » ?")) return;
+        try {
+            await supprimerFiche(fiche.id);
+            modifie = false;
+            window.location.href = "bible.html";
+        } catch (err) {
+            afficherMessage("Erreur : " + err.message, "error");
+        }
+    });
+
+    (async function init() {
+        const user = await exigerConnexion();
+        if (!user) return;
+        afficherNavAdmin(document.querySelector("header"));
+
+        const ancre = decodeURIComponent(window.location.hash.slice(1));
+        try {
+            tousLesArcs = await chargerArcsTous();
+
+            if (!ancre || ancre.indexOf("nouvelle") === 0) {
+                // "nouvelle" ou "nouvelle:<arcId>" (depuis la page d'un arc)
+                const arcInitial = ancre.indexOf(":") > 0 ? ancre.slice(ancre.indexOf(":") + 1) : null;
+                construireListeArcs(arcInitial ? [arcInitial] : []);
+                remplir({});
+                inputNom.focus();
+            } else {
+                const f = await chargerFiche(ancre);
+                if (!f) {
+                    afficherMessage("Fiche introuvable.", "error");
+                    return;
+                }
+                fiche = f;
+                remplir(f);
+                construireListeArcs((f.fiches_arcs || []).map(function (l) { return l.arc_id; }));
+                afficherMentions();
+            }
+            pret = true;
+            marquerEnregistre();
+        } catch (err) {
+            console.error(err);
+            afficherMessage("Erreur de chargement : " + err.message, "error");
+        }
+    })();
+</script>
+</body>
+</html>

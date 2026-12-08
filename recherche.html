@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recherche — Krieg Senki</title>
+    <link href="data/admin.css" rel="stylesheet">
+    <style>
+        #q {
+            font-size: 20px;
+            padding: 14px 16px;
+            border-left: 3px solid var(--red);
+        }
+        .etat { color: var(--text-soft); font-size: 13px; margin: 10px 0 0; min-height: 20px; }
+        .groupe-titre {
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--silver);
+            margin: 28px 0 10px;
+        }
+        .resultat {
+            display: block;
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            text-decoration: none;
+            color: var(--text);
+        }
+        .resultat:hover { border-color: var(--silver-soft); background: var(--card-hover); }
+        .resultat-titre { color: var(--heading); font-size: 16px; }
+        .resultat-meta { display: block; font-size: 12px; color: var(--text-soft); font-family: Consolas, monospace; margin-top: 2px; }
+        .resultat-extrait { display: block; font-size: 14px; margin-top: 6px; color: var(--text); }
+    </style>
+</head>
+<body class="page-admin">
+
+<header>
+    <div class="header-titre">Recherche</div>
+    <div class="header-actions">
+        <span class="header-user" id="header-user"></span>
+        <button class="btn small" id="logout-btn">Déconnexion</button>
+    </div>
+</header>
+
+<main>
+    <input type="search" id="q" placeholder="Un nom, une réplique, un lieu…" autocomplete="off" aria-label="Rechercher">
+    <p class="etat" id="etat">Cherche dans tout le texte des actes, les arcs, la bible et le carnet — brouillons compris.</p>
+    <div id="resultats"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="data/config.js"></script>
+<script src="data/api.js"></script>
+<script src="data/admin.js"></script>
+<script>
+    const champ = document.getElementById("q");
+    const etat = document.getElementById("etat");
+    const zone = document.getElementById("resultats");
+    let arcsParId = {};
+    let minuterie = null;
+    let numeroRecherche = 0;
+
+    function groupe(titre, elements) {
+        if (!elements.length) return;
+        const t = document.createElement("p");
+        t.className = "groupe-titre";
+        t.textContent = titre + " (" + elements.length + ")";
+        zone.appendChild(t);
+        elements.forEach(function (e) { zone.appendChild(e); });
+    }
+
+    function resultat(href, titre, meta, extrait) {
+        const a = document.createElement("a");
+        a.className = "resultat";
+        a.href = href;
+        const t = document.createElement("span");
+        t.className = "resultat-titre";
+        t.textContent = titre;
+        a.appendChild(t);
+        if (meta) {
+            const m = document.createElement("span");
+            m.className = "resultat-meta";
+            m.textContent = meta;
+            a.appendChild(m);
+        }
+        if (extrait) {
+            extrait.classList.add("resultat-extrait");
+            a.appendChild(extrait);
+        }
+        return a;
+    }
+
+    async function chercher() {
+        const texte = champ.value.trim();
+        const url = new URL(window.location.href);
+        if (texte) url.searchParams.set("q", texte); else url.searchParams.delete("q");
+        history.replaceState(null, "", url);
+
+        zone.innerHTML = "";
+        if (texte.length < 2) {
+            etat.textContent = "Tape au moins deux caractères.";
+            return;
+        }
+        const ceNumero = ++numeroRecherche;
+        etat.textContent = "Recherche…";
+        try {
+            const r = await rechercherAdmin(texte);
+            if (ceNumero !== numeroRecherche) return; // une recherche plus récente est en cours
+            const total = r.actes.length + r.arcs.length + r.fiches.length + r.notes.length;
+            etat.textContent = total ? pluriel(total, "résultat") : "Aucun résultat.";
+            // La recherche ignore la mise en forme : un mot coupé par du gras peut ne pas être trouvé.
+
+            groupe("Actes", r.actes.map(function (a) {
+                const arc = arcsParId[a.arc_id];
+                return resultat(
+                    "editer-acte.html#" + encodeURIComponent(a.id),
+                    "Acte " + a.numero + " : " + a.titre,
+                    (arc ? arc.titre : a.arc_id) + " · " + a.statut,
+                    extraitSurligne(htmlVersTexte(a.contenu), texte, 220)
+                );
+            }));
+            groupe("Arcs", r.arcs.map(function (a) {
+                return resultat(
+                    "editer-arc.html#" + encodeURIComponent(a.id),
+                    a.titre,
+                    a.statut,
+                    extraitSurligne([a.description, a.synopsis].filter(Boolean).join(" — "), texte, 200)
+                );
+            }));
+            groupe("Bible", r.fiches.map(function (f) {
+                return resultat(
+                    "editer-fiche.html#" + f.id,
+                    f.nom,
+                    f.type,
+                    extraitSurligne([f.resume, htmlVersTexte(f.contenu)].filter(Boolean).join(" — "), texte, 200)
+                );
+            }));
+            groupe("Carnet", r.notes.map(function (n) {
+                return resultat(
+                    "carnet.html",
+                    n.faite ? "Note traitée" : "Note",
+                    n.arc_id && arcsParId[n.arc_id] ? arcsParId[n.arc_id].titre : "",
+                    extraitSurligne(n.contenu, texte, 200)
+                );
+            }));
+            if (r.actes.length >= 80) {
+                const p = document.createElement("p");
+                p.className = "etat";
+                p.textContent = "Seuls les 80 premiers actes sont affichés : précise ta recherche.";
+                zone.appendChild(p);
+            }
+        } catch (err) {
+            etat.textContent = "Erreur : " + err.message;
+        }
+    }
+
+    champ.addEventListener("input", function () {
+        clearTimeout(minuterie);
+        minuterie = setTimeout(chercher, 350);
+    });
+
+    (async function init() {
+        const user = await initPageAdmin();
+        if (!user) return;
+        try {
+            (await chargerArcsTous()).forEach(function (a) { arcsParId[a.id] = a; });
+        } catch (err) { console.error(err); }
+        const depart = new URL(window.location.href).searchParams.get("q");
+        if (depart) {
+            champ.value = depart;
+            chercher();
+        }
+        champ.focus();
+    })();
+</script>
+</body>
+</html>

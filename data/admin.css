@@ -1,0 +1,382 @@
+/* ============================================================
+   ADMIN — Styles communs des outils d'écriture
+   ------------------------------------------------------------
+   - Les composants "ks-…" (nav, tiroir, notes, bandeaux) peuvent
+     être utilisés sur n'importe quelle page admin.
+   - Les règles "body.page-admin" ne s'appliquent qu'aux pages
+     construites entièrement sur ce fichier (carnet, bible, etc.).
+   ============================================================ */
+
+:root {
+    --bg: #17131d;
+    --card-bg: #1c1624;
+    --card-hover: #241d2e;
+    --text: #cdc2b8;
+    --text-soft: #8a8088;
+    --heading: #c8bcb4;
+    --silver: #a8a8b8;
+    --silver-soft: #807f8c;
+    --red: #8c1a28;
+    --red-bright: #b01828;
+    --mauve: #8a6a88;
+    --alice: #a0b8d0;
+    --border: rgba(168, 168, 184, 0.2);
+}
+
+/* ---------- Pages admin complètes ---------- */
+
+body.page-admin {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100vh;
+}
+body.page-admin * { box-sizing: border-box; }
+
+body.page-admin header {
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+body.page-admin .header-titre {
+    font-size: 18px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--heading);
+}
+body.page-admin .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+body.page-admin .header-user { font-size: 13px; color: var(--text-soft); font-style: italic; }
+
+body.page-admin main {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 26px 24px 80px;
+}
+body.page-admin h2 {
+    font-weight: normal;
+    color: var(--heading);
+    letter-spacing: 1px;
+    font-size: 20px;
+    margin: 30px 0 12px;
+}
+body.page-admin .intro { color: var(--text-soft); font-style: italic; margin: 0 0 20px; }
+
+body.page-admin .btn {
+    display: inline-block;
+    padding: 8px 16px;
+    background: var(--card-bg);
+    border: 1px solid var(--silver-soft);
+    border-radius: 3px;
+    color: var(--heading);
+    font-family: Georgia, serif;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+body.page-admin .btn:hover { background: var(--card-hover); border-color: var(--red-bright); color: var(--red-bright); }
+body.page-admin .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+body.page-admin .btn.small { padding: 5px 10px; font-size: 11px; }
+body.page-admin .btn.primary { border-color: var(--red); color: #ffd0d6; background: rgba(140, 26, 40, 0.2); }
+body.page-admin .btn.primary:hover { background: rgba(140, 26, 40, 0.35); color: #ffe0e4; }
+
+body.page-admin input[type=text],
+body.page-admin input[type=search],
+body.page-admin select,
+body.page-admin textarea {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: Georgia, serif;
+    font-size: 15px;
+}
+body.page-admin textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+body.page-admin input:focus,
+body.page-admin select:focus,
+body.page-admin textarea:focus { outline: none; border-color: var(--red); }
+
+body.page-admin label.champ-label {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--silver);
+    margin: 16px 0 6px;
+}
+body.page-admin .aide { display: block; font-size: 12px; color: var(--text-soft); font-style: italic; margin-top: 4px; }
+
+body.page-admin .carte {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+}
+body.page-admin .vide { text-align: center; color: var(--text-soft); font-style: italic; padding: 30px; }
+
+body.page-admin .filtres { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 18px; }
+body.page-admin .filtres button {
+    padding: 6px 14px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text-soft);
+    cursor: pointer;
+    font-family: Georgia, serif;
+    font-size: 13px;
+}
+body.page-admin .filtres button:hover { border-color: var(--silver-soft); color: var(--text); }
+body.page-admin .filtres button.actif { background: rgba(140, 26, 40, 0.2); border-color: var(--red); color: #ffd0d6; }
+
+body.page-admin a { color: var(--alice); }
+
+@media (max-width: 700px) {
+    body.page-admin header { padding: 10px 14px; }
+    body.page-admin main { padding: 18px 14px 80px; }
+}
+
+/* ---------- Navigation admin ---------- */
+
+.ks-nav {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 18px;
+    background: rgba(28, 22, 36, 0.92);
+    border-bottom: 1px solid var(--border);
+    font-family: Georgia, serif;
+    scrollbar-width: none;
+}
+.ks-nav::-webkit-scrollbar { display: none; }
+.ks-nav a {
+    flex: 0 0 auto;
+    padding: 5px 12px;
+    border-radius: 999px;
+    color: var(--text-soft);
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+.ks-nav a:hover { color: var(--heading); border-color: var(--border); }
+.ks-nav a.actif { color: #ffd0d6; border-color: var(--red); background: rgba(140, 26, 40, 0.18); }
+.ks-nav .ks-nav-sep { flex: 1 1 auto; }
+
+/* ---------- Bandeau d'information ---------- */
+
+.ks-bandeau {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    border-radius: 4px;
+    background: rgba(160, 184, 208, 0.08);
+    border-left: 3px solid var(--alice);
+    color: var(--text);
+    font-size: 14px;
+}
+.ks-bandeau.alerte { background: rgba(140, 26, 40, 0.12); border-left-color: var(--red-bright); }
+.ks-bandeau .ks-bandeau-texte { flex: 1 1 260px; }
+.ks-bandeau button {
+    padding: 6px 12px;
+    background: transparent;
+    border: 1px solid var(--silver-soft);
+    border-radius: 3px;
+    color: var(--heading);
+    font-family: Georgia, serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.ks-bandeau button:hover { border-color: var(--red-bright); color: var(--red-bright); }
+.ks-bandeau button.principal { border-color: var(--red); color: #ffd0d6; background: rgba(140, 26, 40, 0.2); }
+
+/* ---------- Tiroir latéral (historique, bible…) ---------- */
+
+.ks-tiroir-fond {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 8, 14, 0.55);
+    z-index: 900;
+    display: none;
+}
+.ks-tiroir-fond.ouvert { display: block; }
+
+.ks-tiroir {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(460px, 100vw);
+    background: var(--card-bg);
+    border-left: 1px solid var(--border);
+    z-index: 901;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    font-family: Georgia, serif;
+    color: var(--text);
+}
+.ks-tiroir.ouvert { transform: translateX(0); }
+
+.ks-tiroir-tete {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+}
+.ks-tiroir-titre { font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: var(--heading); }
+.ks-tiroir-fermer {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 3px;
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+    cursor: pointer;
+}
+.ks-tiroir-fermer:hover { border-color: var(--red-bright); color: var(--red-bright); }
+.ks-tiroir-corps { flex: 1 1 auto; overflow-y: auto; padding: 14px 18px 40px; }
+
+.ks-liste-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: rgba(168, 168, 184, 0.04);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: Georgia, serif;
+    font-size: 14px;
+    cursor: pointer;
+}
+.ks-liste-item:hover { border-color: var(--silver-soft); background: rgba(168, 168, 184, 0.08); }
+.ks-liste-item.actif { border-color: var(--red); background: rgba(140, 26, 40, 0.12); }
+.ks-liste-meta { display: block; font-size: 12px; color: var(--text-soft); font-family: Consolas, monospace; }
+
+.ks-apercu {
+    margin-top: 14px;
+    padding: 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 15px;
+    line-height: 1.75;
+    max-height: 50vh;
+    overflow-y: auto;
+}
+.ks-apercu p { margin: 0 0 12px; }
+
+/* ---------- Notes d'auteur ---------- */
+
+.ks-notes { margin-top: 26px; }
+.ks-notes-titre {
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--silver);
+    margin: 0 0 10px;
+}
+.ks-note {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: rgba(138, 106, 136, 0.08);
+    border-left: 3px solid var(--mauve);
+    border-radius: 3px;
+    font-size: 14px;
+}
+.ks-note.faite { opacity: 0.55; }
+.ks-note.faite .ks-note-texte { text-decoration: line-through; }
+.ks-note.epinglee { border-left-color: var(--red-bright); }
+.ks-note input[type=checkbox] { margin-top: 4px; accent-color: #b01828; width: 16px; height: 16px; flex: 0 0 auto; }
+.ks-note-texte { flex: 1 1 auto; white-space: pre-wrap; word-break: break-word; }
+.ks-note-meta { display: block; font-size: 11px; color: var(--text-soft); font-family: Consolas, monospace; margin-top: 2px; }
+.ks-note-meta a { color: var(--alice); }
+.ks-note-actions { display: flex; gap: 4px; flex: 0 0 auto; }
+.ks-note-actions button {
+    background: none;
+    border: 1px solid transparent;
+    color: var(--text-soft);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px 6px;
+    border-radius: 3px;
+}
+.ks-note-actions button:hover { border-color: var(--border); color: var(--red-bright); }
+
+.ks-note-ajout { display: flex; gap: 8px; align-items: flex-end; margin-top: 8px; }
+.ks-note-ajout textarea {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 8px 10px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: Georgia, serif;
+    font-size: 14px;
+    resize: vertical;
+}
+.ks-note-ajout textarea:focus { outline: none; border-color: var(--red); }
+.ks-note-ajout button {
+    padding: 9px 14px;
+    background: rgba(140, 26, 40, 0.2);
+    border: 1px solid var(--red);
+    border-radius: 3px;
+    color: #ffd0d6;
+    font-family: Georgia, serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+/* ---------- Petits éléments ---------- */
+
+.ks-pastille {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    border: 1px solid var(--border);
+    color: var(--text-soft);
+    white-space: nowrap;
+}
+.ks-pastille.rouge { border-color: var(--red); color: #e0a8b0; }
+.ks-pastille.bleu { border-color: rgba(160, 184, 208, 0.5); color: var(--alice); }
+.ks-pastille.mauve { border-color: rgba(138, 106, 136, 0.6); color: #c0a0c0; }
+
+mark.ks-surligne { background: rgba(176, 24, 40, 0.35); color: #ffe0e4; padding: 0 2px; border-radius: 2px; }
+
+.ks-tiroir a, .ks-bandeau a, .ks-notes a { color: var(--alice); }

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carnet — Krieg Senki</title>
+    <link href="data/admin.css" rel="stylesheet">
+    <style>
+        .nouvelle-note {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--mauve);
+            border-radius: 6px;
+            padding: 16px 18px;
+            margin-bottom: 24px;
+        }
+        .nouvelle-note textarea { min-height: 70px; }
+        .nouvelle-note-bas {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .nouvelle-note-bas select { flex: 1 1 220px; width: auto; }
+        .compte { color: var(--text-soft); font-size: 13px; margin: -6px 0 14px; }
+        #filtre-arc { max-width: 320px; margin-bottom: 18px; }
+    </style>
+</head>
+<body class="page-admin">
+
+<header>
+    <div class="header-titre">Carnet</div>
+    <div class="header-actions">
+        <span class="header-user" id="header-user"></span>
+        <button class="btn small" id="logout-btn">Déconnexion</button>
+    </div>
+</header>
+
+<main>
+    <p class="intro">Tes idées, les choses à corriger, les incohérences repérées. Privé : personne d'autre ne le voit.</p>
+
+    <form class="nouvelle-note" id="form-note">
+        <textarea id="note-texte" placeholder="Nouvelle note… (Ctrl+Entrée pour ajouter)"></textarea>
+        <div class="nouvelle-note-bas">
+            <select id="note-arc" aria-label="Rattacher à un arc">
+                <option value="">Note libre (aucun arc)</option>
+            </select>
+            <button class="btn primary" type="submit">Ajouter</button>
+        </div>
+    </form>
+
+    <div class="filtres" id="filtres">
+        <button data-filtre="ouvertes" class="actif">À traiter</button>
+        <button data-filtre="epinglees">Épinglées</button>
+        <button data-filtre="libres">Idées libres</button>
+        <button data-filtre="faites">Traitées</button>
+        <button data-filtre="toutes">Toutes</button>
+    </div>
+
+    <select id="filtre-arc" aria-label="Filtrer par arc">
+        <option value="">Tous les arcs</option>
+    </select>
+
+    <p class="compte" id="compte"></p>
+    <div id="liste"><p class="vide">Chargement…</p></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="data/config.js"></script>
+<script src="data/api.js"></script>
+<script src="data/admin.js"></script>
+<script>
+    const liste = document.getElementById("liste");
+    const compte = document.getElementById("compte");
+    const selectArcNote = document.getElementById("note-arc");
+    const selectFiltreArc = document.getElementById("filtre-arc");
+    const zoneTexte = document.getElementById("note-texte");
+
+    let notes = [];
+    let arcsParId = {};
+    let actesParId = {};
+    let filtre = "ouvertes";
+
+    async function chargerReferences() {
+        const resultats = await Promise.all([chargerArcsTous(), chargerTousActesResume()]);
+        resultats[0].forEach(function (arc) {
+            arcsParId[arc.id] = arc;
+            [selectArcNote, selectFiltreArc].forEach(function (sel) {
+                const opt = document.createElement("option");
+                opt.value = arc.id;
+                opt.textContent = arc.titre;
+                sel.appendChild(opt);
+            });
+        });
+        resultats[1].forEach(function (acte) { actesParId[acte.id] = acte; });
+    }
+
+    async function charger() {
+        try {
+            notes = await chargerNotes();
+            afficher();
+        } catch (err) {
+            liste.innerHTML = "";
+            const p = document.createElement("p");
+            p.className = "vide";
+            p.textContent = "Erreur : " + err.message;
+            liste.appendChild(p);
+        }
+    }
+
+    function lienVersCible(note) {
+        const span = document.createElement("span");
+        if (note.acte_id && actesParId[note.acte_id]) {
+            const acte = actesParId[note.acte_id];
+            const a = document.createElement("a");
+            a.href = "editer-acte.html#" + encodeURIComponent(acte.id);
+            a.textContent = (arcsParId[acte.arc_id] ? arcsParId[acte.arc_id].titre + " › " : "") + "Acte " + acte.numero + " : " + acte.titre;
+            span.appendChild(a);
+            return span;
+        }
+        if (note.arc_id && arcsParId[note.arc_id]) {
+            const a = document.createElement("a");
+            a.href = "editer-arc.html#" + encodeURIComponent(note.arc_id);
+            a.textContent = arcsParId[note.arc_id].titre;
+            span.appendChild(a);
+            return span;
+        }
+        span.textContent = "idée libre";
+        return span;
+    }
+
+    function afficher() {
+        const arcChoisi = selectFiltreArc.value;
+        let visibles = notes.filter(function (n) {
+            if (filtre === "ouvertes" && n.faite) return false;
+            if (filtre === "epinglees" && !n.epinglee) return false;
+            if (filtre === "libres" && (n.arc_id || n.acte_id)) return false;
+            if (filtre === "faites" && !n.faite) return false;
+            if (arcChoisi) {
+                const arcDeLActe = n.acte_id && actesParId[n.acte_id] ? actesParId[n.acte_id].arc_id : null;
+                if (n.arc_id !== arcChoisi && arcDeLActe !== arcChoisi) return false;
+            }
+            return true;
+        });
+
+        const ouvertes = notes.filter(function (n) { return !n.faite; }).length;
+        compte.textContent = pluriel(visibles.length, "note") + " affichée" + (visibles.length > 1 ? "s" : "") +
+            " · " + pluriel(ouvertes, "note") + " à traiter au total";
+
+        liste.innerHTML = "";
+        if (visibles.length === 0) {
+            const p = document.createElement("p");
+            p.className = "vide";
+            p.textContent = "Rien ici.";
+            liste.appendChild(p);
+            return;
+        }
+        visibles.forEach(function (n) {
+            liste.appendChild(construireNote(n, charger, lienVersCible));
+        });
+    }
+
+    document.getElementById("filtres").addEventListener("click", function (e) {
+        const bouton = e.target.closest("button[data-filtre]");
+        if (!bouton) return;
+        filtre = bouton.dataset.filtre;
+        document.querySelectorAll("#filtres button").forEach(function (b) { b.classList.toggle("actif", b === bouton); });
+        afficher();
+    });
+    selectFiltreArc.addEventListener("change", afficher);
+
+    document.getElementById("form-note").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const texte = zoneTexte.value.trim();
+        if (!texte) return;
+        try {
+            await creerNote({ contenu: texte, arc_id: selectArcNote.value || null });
+            zoneTexte.value = "";
+            await charger();
+        } catch (err) {
+            alert("Note non enregistrée : " + err.message);
+        }
+    });
+    zoneTexte.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+            e.preventDefault();
+            document.getElementById("form-note").requestSubmit();
+        }
+    });
+
+    (async function init() {
+        const user = await initPageAdmin();
+        if (!user) return;
+        try { await chargerReferences(); } catch (err) { console.error(err); }
+        await charger();
+    })();
+</script>
+</body>
+</html>

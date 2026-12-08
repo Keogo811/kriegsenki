@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bible de l'univers — Krieg Senki</title>
+    <link href="data/admin.css" rel="stylesheet">
+    <style>
+        .barre {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .barre input[type=search] { flex: 1 1 260px; width: auto; }
+        .barre select { flex: 0 1 240px; width: auto; }
+
+        .grille {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 12px;
+        }
+        .fiche {
+            display: block;
+            padding: 14px 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--mauve);
+            border-radius: 5px;
+            color: var(--text);
+            text-decoration: none;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+        .fiche:hover { border-color: var(--silver-soft); background: var(--card-hover); }
+        .fiche[data-type="personnage"] { border-left-color: var(--red-bright); }
+        .fiche[data-type="lieu"] { border-left-color: var(--alice); }
+        .fiche[data-type="groupe"] { border-left-color: var(--mauve); }
+        .fiche[data-type="objet"] { border-left-color: #c8a870; }
+        .fiche[data-type="terme"] { border-left-color: var(--silver); }
+        .fiche-nom { display: block; font-size: 18px; color: var(--heading); }
+        .fiche-alias { display: block; font-size: 12px; color: var(--text-soft); font-style: italic; }
+        .fiche-resume { display: block; font-size: 14px; margin-top: 8px; white-space: pre-wrap; }
+        .fiche-bas { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+        .compte { color: var(--text-soft); font-size: 13px; margin: 0 0 14px; }
+    </style>
+</head>
+<body class="page-admin">
+
+<header>
+    <div class="header-titre">Bible de l'univers</div>
+    <div class="header-actions">
+        <span class="header-user" id="header-user"></span>
+        <a class="btn small primary" href="editer-fiche.html#nouvelle">+ Nouvelle fiche</a>
+        <button class="btn small" id="logout-btn">Déconnexion</button>
+    </div>
+</header>
+
+<main>
+    <p class="intro">Personnages, lieux, groupes, objets et termes de ton univers. Privé : rien n'apparaît sur le site public.</p>
+
+    <div class="filtres" id="filtres">
+        <button data-type="" class="actif">Tout</button>
+        <button data-type="personnage">Personnages</button>
+        <button data-type="lieu">Lieux</button>
+        <button data-type="groupe">Groupes</button>
+        <button data-type="objet">Objets</button>
+        <button data-type="terme">Termes</button>
+        <button data-type="autre">Autres</button>
+    </div>
+
+    <div class="barre">
+        <input type="search" id="recherche" placeholder="Chercher un nom, un alias, un tag…" autocomplete="off">
+        <select id="filtre-arc" aria-label="Filtrer par arc">
+            <option value="">Tous les arcs</option>
+        </select>
+    </div>
+
+    <p class="compte" id="compte"></p>
+    <div class="grille" id="grille"><p class="vide">Chargement…</p></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="data/config.js"></script>
+<script src="data/api.js"></script>
+<script src="data/admin.js"></script>
+<script>
+    const grille = document.getElementById("grille");
+    const compte = document.getElementById("compte");
+    const champRecherche = document.getElementById("recherche");
+    const selectArc = document.getElementById("filtre-arc");
+
+    const NOMS_TYPES = {
+        personnage: "Personnage", lieu: "Lieu", groupe: "Groupe",
+        objet: "Objet", terme: "Terme", autre: "Autre"
+    };
+
+    let fiches = [];
+    let arcsParId = {};
+    let typeChoisi = "";
+
+    function afficher() {
+        const q = champRecherche.value.trim().toLowerCase();
+        const arc = selectArc.value;
+        const visibles = fiches.filter(function (f) {
+            if (typeChoisi && f.type !== typeChoisi) return false;
+            if (arc && !(f.fiches_arcs || []).some(function (l) { return l.arc_id === arc; })) return false;
+            if (q) {
+                const texte = (f.nom + " " + (f.alias || []).join(" ") + " " + (f.tags || []).join(" ") + " " + f.resume).toLowerCase();
+                if (texte.indexOf(q) < 0) return false;
+            }
+            return true;
+        });
+
+        compte.textContent = pluriel(visibles.length, "fiche") + (visibles.length !== fiches.length ? " sur " + formaterNombre(fiches.length) : "");
+        grille.innerHTML = "";
+
+        if (fiches.length === 0) {
+            grille.innerHTML = '<p class="vide">La bible est vide. <a href="editer-fiche.html#nouvelle">Crée ta première fiche</a>.</p>';
+            return;
+        }
+        if (visibles.length === 0) {
+            grille.innerHTML = '<p class="vide">Aucune fiche ne correspond.</p>';
+            return;
+        }
+
+        visibles.forEach(function (f) {
+            const carte = document.createElement("a");
+            carte.className = "fiche";
+            carte.dataset.type = f.type;
+            carte.href = "editer-fiche.html#" + f.id;
+
+            const nom = document.createElement("span");
+            nom.className = "fiche-nom";
+            nom.textContent = f.nom;
+            carte.appendChild(nom);
+
+            if (f.alias && f.alias.length) {
+                const al = document.createElement("span");
+                al.className = "fiche-alias";
+                al.textContent = f.alias.join(", ");
+                carte.appendChild(al);
+            }
+            if (f.resume) {
+                const r = document.createElement("span");
+                r.className = "fiche-resume";
+                r.textContent = f.resume.length > 220 ? f.resume.slice(0, 220) + "…" : f.resume;
+                carte.appendChild(r);
+            }
+
+            const bas = document.createElement("div");
+            bas.className = "fiche-bas";
+            const t = document.createElement("span");
+            t.className = "ks-pastille rouge";
+            t.textContent = NOMS_TYPES[f.type] || f.type;
+            bas.appendChild(t);
+            (f.fiches_arcs || []).slice(0, 3).forEach(function (l) {
+                if (!arcsParId[l.arc_id]) return;
+                const p = document.createElement("span");
+                p.className = "ks-pastille bleu";
+                p.textContent = arcsParId[l.arc_id].titre;
+                bas.appendChild(p);
+            });
+            if ((f.fiches_arcs || []).length > 3) {
+                const p = document.createElement("span");
+                p.className = "ks-pastille";
+                p.textContent = "+" + (f.fiches_arcs.length - 3);
+                bas.appendChild(p);
+            }
+            (f.tags || []).forEach(function (tag) {
+                const p = document.createElement("span");
+                p.className = "ks-pastille mauve";
+                p.textContent = tag;
+                bas.appendChild(p);
+            });
+            carte.appendChild(bas);
+            grille.appendChild(carte);
+        });
+    }
+
+    document.getElementById("filtres").addEventListener("click", function (e) {
+        const bouton = e.target.closest("button[data-type]");
+        if (!bouton) return;
+        typeChoisi = bouton.dataset.type;
+        document.querySelectorAll("#filtres button").forEach(function (b) { b.classList.toggle("actif", b === bouton); });
+        afficher();
+    });
+    champRecherche.addEventListener("input", afficher);
+    selectArc.addEventListener("change", afficher);
+
+    (async function init() {
+        const user = await initPageAdmin();
+        if (!user) return;
+        try {
+            const resultats = await Promise.all([chargerFiches(), chargerArcsTous()]);
+            fiches = resultats[0];
+            resultats[1].forEach(function (arc) {
+                arcsParId[arc.id] = arc;
+                const opt = document.createElement("option");
+                opt.value = arc.id;
+                opt.textContent = arc.titre;
+                selectArc.appendChild(opt);
+            });
+            afficher();
+            if (window.matchMedia("(hover: hover)").matches) champRecherche.focus();
+        } catch (err) {
+            grille.innerHTML = "";
+            const p = document.createElement("p");
+            p.className = "vide";
+            p.textContent = "Erreur : " + err.message;
+            grille.appendChild(p);
+        }
+    })();
+</script>
+</body>
+</html>

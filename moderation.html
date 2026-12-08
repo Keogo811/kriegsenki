@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Modération — Krieg Senki</title>
+    <link href="data/admin.css" rel="stylesheet">
     <style>
         :root {
             --bg: #17131d; --card-bg: #1c1624; --card-hover: #241d2e;
@@ -121,6 +122,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="data/config.js"></script>
 <script src="data/api.js"></script>
+<script src="data/admin.js"></script>
 <script>
     const listeEl = document.getElementById("liste");
     const headerUser = document.getElementById("header-user");
@@ -309,6 +311,7 @@
         const user = await verifierAuth();
         if (!user) return;
         headerUser.textContent = user.email;
+        afficherNavAdmin(document.querySelector("header"));
         await charger();
     })();
 </script>
