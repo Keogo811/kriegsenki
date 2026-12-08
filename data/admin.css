@@ -485,3 +485,70 @@ select:focus-visible,
     .ks-bandeau button, .ks-note-ajout button { min-height: 40px; }
     .ks-liste-item { padding: 12px 14px; }
 }
+
+/* ---------- Menu d'actions « ⋯ » ---------- */
+
+.ks-menu { position: relative; display: inline-block; flex: 0 0 auto; }
+.ks-menu-bouton {
+    width: 34px;
+    height: 34px;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: var(--text-soft);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+.ks-menu-bouton:hover,
+.ks-menu-bouton[aria-expanded="true"] { background: rgba(168, 168, 184, 0.08); color: var(--heading); }
+.ks-menu-liste {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 300;
+    min-width: 220px;
+    padding: 6px;
+    background: #221b2c;
+    border: 1px solid rgba(168, 168, 184, 0.2);
+    border-radius: 8px;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
+    font-family: Georgia, 'Times New Roman', serif;
+}
+.ks-menu-liste.vers-haut { top: auto; bottom: calc(100% + 4px); }
+.ks-menu-liste[hidden] { display: none; }
+.ks-menu-item {
+    display: block;
+    width: 100%;
+    padding: 9px 12px;
+    background: none;
+    border: 0;
+    border-radius: 5px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+.ks-menu-item:hover:not(:disabled),
+.ks-menu-item:focus-visible { background: rgba(168, 168, 184, 0.1); color: var(--heading); outline: none; }
+.ks-menu-item:disabled { opacity: 0.4; cursor: default; }
+.ks-menu-item.danger { color: #e05a6a; }
+.ks-menu-item.danger:hover { background: rgba(140, 26, 40, 0.2); }
+.ks-menu-sep { height: 1px; margin: 5px 6px; background: rgba(168, 168, 184, 0.14); }
+.ks-menu-note { padding: 6px 12px 4px; font-size: 12px; color: var(--text-soft); font-family: Consolas, monospace; }
+
+@media (pointer: coarse) {
+    .ks-menu-bouton { width: 44px; height: 44px; }
+    .ks-menu-item { padding: 12px 14px; font-size: 15px; }
+}
+
+/* ---------- Bandeau miroir (pages admin simples) ---------- */
+.ks-bandeau-miroir { height: 90px; overflow: hidden; pointer-events: none; margin-bottom: -40px; }
+.ks-bandeau-miroir svg { display: block; width: 100%; height: 90px; }
+.ks-bandeau-miroir + main { position: relative; }
+@media (max-width: 700px) {
+    .ks-bandeau-miroir { height: 60px; margin-bottom: -24px; }
+    .ks-bandeau-miroir svg { height: 60px; }
+}
+body.page-admin .grille > .vide { grid-column: 1 / -1; }
