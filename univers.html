@@ -3,6 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#1c1624">
+    <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Krieg Senki">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <title>Univers — Krieg Senki</title>
     <style>
         :root {
@@ -312,7 +320,7 @@
         }
         .controls button:hover {
             border-color: var(--red-bright);
-            color: var(--red-bright);
+            color: #e05a6a;
             background: rgba(40, 30, 50, 0.95);
         }
         .controls button.petit { font-size: 13px; }
@@ -332,7 +340,7 @@
             text-transform: uppercase;
             transition: color 0.2s ease;
         }
-        .pied a:hover { color: var(--red-bright); }
+        .pied a:hover { color: #e05a6a; }
 
         /* ---- Info vide ---- */
         .info-vide {

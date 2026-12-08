@@ -3,6 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#1c1624">
+    <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Krieg Senki">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <title>Tableau de bord — Krieg Senki</title>
     <link href="data/admin.css" rel="stylesheet">
     <style>
@@ -88,11 +96,11 @@
         .btn:hover {
             background: var(--card-hover);
             border-color: var(--red-bright);
-            color: var(--red-bright);
+            color: #e05a6a;
         }
 
         .btn.small { padding: 5px 10px; font-size: 11px; }
-        .btn.primary { border-color: var(--red); color: var(--red-bright); }
+        .btn.primary { border-color: var(--red); color: #e05a6a; }
         .btn.primary:hover { background: rgba(140, 26, 40, 0.15); }
 
         /* ---- Bandeau décoratif miroir ---- */
@@ -196,7 +204,7 @@
             min-width: 150px;
         }
 
-        .boite-titre:hover { color: var(--red-bright); }
+        .boite-titre:hover { color: #e05a6a; }
 
         .boite-nb {
             font-size: 12px;
@@ -295,7 +303,7 @@
             border-radius: 3px;
         }
         .statut.publie { color: var(--alice); background: rgba(160, 184, 208, 0.1); }
-        .statut.redaction { color: var(--mauve); background: rgba(138, 106, 136, 0.1); }
+        .statut.redaction { color: #a888a6; background: rgba(138, 106, 136, 0.1); }
         .statut.brouillon { color: var(--text-soft); background: rgba(138, 128, 136, 0.1); }
 
         /* ---- Sélecteur de boîte dans un arc ---- */
@@ -385,7 +393,7 @@
         .ordre-btn:hover:not(:disabled) {
             background: var(--card-hover);
             border-color: var(--red-bright);
-            color: var(--red-bright);
+            color: #e05a6a;
         }
 
         .ordre-btn:disabled {
@@ -485,7 +493,7 @@
             text-decoration: none;
             font-size: 14px;
         }
-        .recents a:hover { color: var(--red-bright); }
+        .recents a:hover { color: #e05a6a; }
         .recents a span:last-child { color: var(--text-soft); font-size: 12px; font-family: Consolas, monospace; white-space: nowrap; }
 
         /* Idée rapide */
@@ -552,6 +560,48 @@
             pointer-events: none;
             display: none;
             z-index: 5;
+        }
+
+        /* Boutons sans habillage (flèches de repli, nom de boîte) */
+        .bouton-nu {
+            background: none;
+            border: 0;
+            padding: 0;
+            font-family: inherit;
+            line-height: inherit;
+            cursor: pointer;
+            text-align: left;
+        }
+        .arc-toggle.bouton-nu, .boite-toggle.bouton-nu {
+            color: var(--silver);
+            font-size: 14px;
+            min-width: 24px;
+            min-height: 24px;
+        }
+
+        .filtre-arcs { display: flex; gap: 12px; align-items: center; margin: 0 0 20px; flex-wrap: wrap; }
+        .filtre-arcs input {
+            flex: 1 1 260px;
+            max-width: 420px;
+            padding: 9px 14px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            color: var(--text);
+            font-family: Georgia, serif;
+            font-size: 15px;
+        }
+        .filtre-arcs input:focus { outline: none; border-color: var(--red-bright); }
+        #filtre-info { font-size: 13px; color: var(--text-soft); }
+
+        /* Écrans tactiles : zones de toucher d'au moins 40 px */
+        @media (pointer: coarse) {
+            .ordre-btn { width: 40px; height: 40px; font-size: 16px; }
+            .btn.small { min-height: 40px; padding: 8px 12px; }
+            .boite-select { min-height: 40px; }
+            .arc-toggle.bouton-nu, .boite-toggle.bouton-nu { min-width: 40px; min-height: 40px; font-size: 18px; }
+            .boite-titre.bouton-nu { min-height: 40px; }
+            .filtre-arcs input { font-size: 16px; }
         }
 
         .mots-arc { font-size: 12px; color: var(--text-soft); font-family: Consolas, monospace; white-space: nowrap; }
@@ -749,6 +799,11 @@
         <button class="btn primary" id="btn-nouvelle-boite">+ Nouvelle boîte</button>
     </div>
 
+    <div class="filtre-arcs">
+        <input type="search" id="filtre-arcs" placeholder="Filtrer les arcs par titre…" autocomplete="off" aria-label="Filtrer les arcs par titre">
+        <span id="filtre-info" aria-live="polite"></span>
+    </div>
+
     <div id="contenu">
         <p class="message loading">Chargement…</p>
     </div>
@@ -906,6 +961,69 @@
         }
     }
 
+    // ============================================================
+    // Replis mémorisés + boutons de repli accessibles au clavier
+    // ============================================================
+    const CLE_REPLIS = "ks-dashboard-replis";
+    const etatReplis = Object.assign({ arcsOuverts: [], boitesFermees: [] }, lireLocal(CLE_REPLIS) || {});
+
+    function memoriserArc(id, ouvert) {
+        etatReplis.arcsOuverts = etatReplis.arcsOuverts.filter(x => x !== id);
+        if (ouvert) etatReplis.arcsOuverts.push(id);
+        ecrireLocal(CLE_REPLIS, etatReplis);
+    }
+    function memoriserBoite(id, ouvert) {
+        etatReplis.boitesFermees = etatReplis.boitesFermees.filter(x => x !== id);
+        if (!ouvert) etatReplis.boitesFermees.push(id);
+        ecrireLocal(CLE_REPLIS, etatReplis);
+    }
+
+    function creerBoutonRepli(ouvert, quoi, classe) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = classe + " bouton-nu";
+        b.dataset.quoi = quoi;
+        majBoutonRepli(b, ouvert);
+        return b;
+    }
+    function majBoutonRepli(b, ouvert) {
+        b.textContent = ouvert ? "▾" : "▸";
+        b.setAttribute("aria-expanded", ouvert ? "true" : "false");
+        b.setAttribute("aria-label", (ouvert ? "Replier " : "Déplier ") + b.dataset.quoi);
+    }
+    function brancherRepli(bouton, corps, ouvert, apres) {
+        corps.style.display = ouvert ? "block" : "none";
+        bouton.addEventListener("click", function (e) {
+            e.stopPropagation();
+            const estOuvert = corps.style.display !== "none";
+            corps.style.display = estOuvert ? "none" : "block";
+            majBoutonRepli(bouton, !estOuvert);
+            apres(!estOuvert);
+        });
+    }
+
+    // ---- Filtre des arcs par titre ----
+    const champFiltre = document.getElementById("filtre-arcs");
+    function appliquerFiltre() {
+        const q = champFiltre.value.trim().toLowerCase();
+        let visibles = 0;
+        contenu.querySelectorAll(".boite").forEach(function (boite) {
+            let dansBoite = 0;
+            boite.querySelectorAll(".arc-bloc").forEach(function (bloc) {
+                const ok = !q || (bloc.dataset.recherche || "").indexOf(q) >= 0;
+                bloc.style.display = ok ? "" : "none";
+                if (ok) dansBoite++;
+            });
+            boite.style.display = !q || dansBoite > 0 ? "" : "none";
+            // En filtrant, on ouvre les boîtes pour voir les arcs trouvés
+            const corps = boite.querySelector(".boite-contenu");
+            if (q && dansBoite > 0 && corps) corps.style.display = "block";
+            visibles += dansBoite;
+        });
+        document.getElementById("filtre-info").textContent = q ? pluriel(visibles, "arc") + " trouvé" + (visibles > 1 ? "s" : "") : "";
+    }
+    champFiltre.addEventListener("input", appliquerFiltre);
+
     function afficherTout() {
         contenu.innerHTML = "";
 
@@ -923,6 +1041,7 @@
         if (toutesLesBoites.length === 0 && arcsSansBoite.length === 0) {
             contenu.innerHTML = '<p class="message loading">Aucun arc dans la base.</p>';
         }
+        if (champFiltre.value.trim()) appliquerFiltre();
     }
 
     function construireBlocBoite(boite) {
@@ -934,15 +1053,15 @@
         const header = document.createElement("div");
         header.className = "boite-header";
 
-        const toggle = document.createElement("span");
-        toggle.className = "boite-toggle";
-        toggle.textContent = "▾";
+        const ouverte = !etatReplis.boitesFermees.includes(boite.id);
+        const toggle = creerBoutonRepli(ouverte, "la boîte " + boite.nom, "boite-toggle");
         header.appendChild(toggle);
 
-        const titre = document.createElement("div");
-        titre.className = "boite-titre";
+        const titre = document.createElement("button");
+        titre.type = "button";
+        titre.className = "boite-titre bouton-nu";
         titre.textContent = boite.nom;
-        titre.title = "Cliquer pour renommer";
+        titre.title = "Renommer la boîte";
         titre.addEventListener("click", function (e) {
             e.stopPropagation();
             renommerBoiteUI(boite);
@@ -979,13 +1098,8 @@
         }
 
         bloc.appendChild(corps);
-
-        // Clic sur la flèche : plier/déplier
-        toggle.addEventListener("click", function () {
-            const ouvert = corps.style.display !== "none";
-            corps.style.display = ouvert ? "none" : "block";
-            toggle.textContent = ouvert ? "▸" : "▾";
-        });
+        bloc.dataset.boite = boite.id;
+        brancherRepli(toggle, corps, ouverte, function (estOuvert) { memoriserBoite(boite.id, estOuvert); });
 
         return bloc;
     }
@@ -1008,9 +1122,8 @@
         header.className = "boite-header";
         header.style.background = "rgba(168, 168, 184, 0.04)";
 
-        const toggle = document.createElement("span");
-        toggle.className = "boite-toggle";
-        toggle.textContent = "▾";
+        const ouverte = !etatReplis.boitesFermees.includes("__sans_boite");
+        const toggle = creerBoutonRepli(ouverte, "les arcs sans boîte", "boite-toggle");
         header.appendChild(toggle);
 
         const titre = document.createElement("div");
@@ -1031,12 +1144,7 @@
         corps.className = "boite-contenu";
         arcs.forEach(arc => corps.appendChild(construireBlocArc(arc)));
         bloc.appendChild(corps);
-
-        toggle.addEventListener("click", function () {
-            const ouvert = corps.style.display !== "none";
-            corps.style.display = ouvert ? "none" : "block";
-            toggle.textContent = ouvert ? "▸" : "▾";
-        });
+        brancherRepli(toggle, corps, ouverte, function (estOuvert) { memoriserBoite("__sans_boite", estOuvert); });
 
         return bloc;
     }
@@ -1064,6 +1172,7 @@
         btnUp.className = "ordre-btn";
         btnUp.textContent = "↑";
         btnUp.title = "Monter cet arc";
+        btnUp.setAttribute("aria-label", "Monter l'arc " + arc.titre);
         btnUp.disabled = !arcPrec;
         btnUp.addEventListener("click", async function (e) {
             e.stopPropagation();
@@ -1071,7 +1180,7 @@
             try {
                 await echangerOrdreArcs(arc, arcPrec);
                 await chargerTout();
-            } catch (err) { alert("Erreur : " + err.message); }
+            } catch (err) { signalerErreur(err.message); }
         });
         ordreBtns.appendChild(btnUp);
 
@@ -1079,6 +1188,7 @@
         btnDown.className = "ordre-btn";
         btnDown.textContent = "↓";
         btnDown.title = "Descendre cet arc";
+        btnDown.setAttribute("aria-label", "Descendre l'arc " + arc.titre);
         btnDown.disabled = !arcSuiv;
         btnDown.addEventListener("click", async function (e) {
             e.stopPropagation();
@@ -1086,15 +1196,14 @@
             try {
                 await echangerOrdreArcs(arc, arcSuiv);
                 await chargerTout();
-            } catch (err) { alert("Erreur : " + err.message); }
+            } catch (err) { signalerErreur(err.message); }
         });
         ordreBtns.appendChild(btnDown);
 
         header.appendChild(ordreBtns);
 
-        const toggle = document.createElement("span");
-        toggle.className = "arc-toggle";
-        toggle.textContent = "▸";
+        const arcOuvert = etatReplis.arcsOuverts.includes(arc.id);
+        const toggle = creerBoutonRepli(arcOuvert, "l'arc " + arc.titre, "arc-toggle");
         header.appendChild(toggle);
 
         const titre = document.createElement("div");
@@ -1124,13 +1233,14 @@
 
         const statut = document.createElement("span");
         statut.className = "statut " + arc.statut;
-        statut.textContent = arc.statut;
+        statut.textContent = libelleStatut(arc.statut);
         header.appendChild(statut);
 
         // Sélecteur de boîte
         const select = document.createElement("select");
         select.className = "boite-select";
         select.title = "Déplacer cet arc dans une boîte";
+        select.setAttribute("aria-label", "Boîte de l'arc " + arc.titre);
 
         const optSans = document.createElement("option");
         optSans.value = "";
@@ -1153,7 +1263,7 @@
                 await changerBoiteArc(arc.id, nouvelleBoite);
                 await chargerTout();
             } catch (err) {
-                alert("Erreur : " + err.message);
+                signalerErreur(err.message);
             }
         });
         header.appendChild(select);
@@ -1173,15 +1283,17 @@
         btnSuppr.title = "Supprimer définitivement cet arc et tous ses actes";
         btnSuppr.addEventListener("click", async function (e) {
             e.stopPropagation();
-            const ok = confirm(
-                "Supprimer l'arc \"" + arc.titre + "\" ?\n" +
-                "Tous ses actes seront aussi supprimés. Action irréversible."
+            const ok = await demanderConfirmation(
+                "Supprimer l'arc",
+                "« " + arc.titre + " » et ses " + pluriel(actes.length, "acte") + " seront supprimés.\n" +
+                "Les actes resteront récupérables dans la Corbeille, mais pas la fiche de l'arc (titre, synopsis, tags).",
+                "Supprimer"
             );
             if (!ok) return;
             try {
                 await supprimerArc(arc.id);
                 await chargerTout();
-            } catch (err) { alert("Erreur : " + err.message); }
+            } catch (err) { signalerErreur(err.message); }
         });
         header.appendChild(btnSuppr);
 
@@ -1190,7 +1302,9 @@
         // Liste des actes
         const liste = document.createElement("div");
         liste.className = "actes-liste";
-        liste.style.display = "none";
+        liste.style.display = arcOuvert ? "block" : "none";
+        liste.id = "actes-" + arc.id;
+        toggle.setAttribute("aria-controls", liste.id);
 
         if (actes.length === 0) {
             const vide = document.createElement("div");
@@ -1211,8 +1325,11 @@
         btnNouvelActe.textContent = "+ Nouvel acte";
         btnNouvelActe.addEventListener("click", async function (e) {
             e.stopPropagation();
-            const titre = prompt("Titre du nouvel acte :");
-            if (!titre || !titre.trim()) return;
+            const rep = await demanderFormulaire("Nouvel acte dans « " + arc.titre + " »", [
+                { nom: "titre", label: "Titre", requis: true, aide: "Il sera créé en brouillon, et l'éditeur s'ouvrira." }
+            ], "Créer et écrire");
+            if (!rep || !rep.titre) return;
+            const titre = rep.titre;
             try {
                 const numero = await prochainNumeroActe(arc.id);
                 const nouvelActe = await creerActe({
@@ -1225,17 +1342,21 @@
                 // On ouvre directement la page d'édition du nouvel acte
                 window.location.href = "editer-acte.html#" + nouvelActe.id;
             } catch (err) {
-                alert("Erreur : " + err.message);
+                signalerErreur(err.message);
             }
         });
         ligneNouvel.appendChild(btnNouvelActe);
         liste.appendChild(ligneNouvel);
 
-        header.addEventListener("click", function () {
+        // Clic n'importe où sur l'en-tête (souris) ou sur la flèche (clavier) : plier/déplier
+        header.addEventListener("click", function (e) {
+            if (e.target.closest("button, select, a") && e.target !== toggle && !toggle.contains(e.target)) return;
             const ouvert = liste.style.display === "block";
             liste.style.display = ouvert ? "none" : "block";
-            toggle.textContent = ouvert ? "▸" : "▾";
+            majBoutonRepli(toggle, !ouvert);
+            memoriserArc(arc.id, !ouvert);
         });
+        bloc.dataset.recherche = (arc.titre + " " + arc.id).toLowerCase();
 
         bloc.appendChild(liste);
         return bloc;
@@ -1259,13 +1380,14 @@
         btnUp.className = "ordre-btn";
         btnUp.textContent = "↑";
         btnUp.title = "Monter cet acte";
+        btnUp.setAttribute("aria-label", "Monter l'acte " + acte.titre);
         btnUp.disabled = !actePrec;
         btnUp.addEventListener("click", async function () {
             if (!actePrec) return;
             try {
                 await echangerNumeroActes(acte, actePrec);
                 await chargerTout();
-            } catch (err) { alert("Erreur : " + err.message); }
+            } catch (err) { signalerErreur(err.message); }
         });
         ordreBtns.appendChild(btnUp);
 
@@ -1273,13 +1395,14 @@
         btnDown.className = "ordre-btn";
         btnDown.textContent = "↓";
         btnDown.title = "Descendre cet acte";
+        btnDown.setAttribute("aria-label", "Descendre l'acte " + acte.titre);
         btnDown.disabled = !acteSuiv;
         btnDown.addEventListener("click", async function () {
             if (!acteSuiv) return;
             try {
                 await echangerNumeroActes(acte, acteSuiv);
                 await chargerTout();
-            } catch (err) { alert("Erreur : " + err.message); }
+            } catch (err) { signalerErreur(err.message); }
         });
         ordreBtns.appendChild(btnDown);
 
@@ -1307,7 +1430,7 @@
 
         const statut = document.createElement("span");
         statut.className = "statut " + acte.statut;
-        statut.textContent = acte.statut;
+        statut.textContent = libelleStatut(acte.statut);
         ligne.appendChild(statut);
 
         const btnModifier = document.createElement("button");
@@ -1324,12 +1447,16 @@
         btnSuppr.textContent = "Supprimer";
         btnSuppr.addEventListener("click", async function (e) {
             e.stopPropagation();
-            const ok = confirm("Supprimer l'acte \"" + acte.titre + "\" ? Action irréversible.");
+            const ok = await demanderConfirmation(
+                "Supprimer l'acte",
+                "« " + acte.titre + " » sera supprimé. Tu pourras le récupérer dans la Corbeille.",
+                "Supprimer"
+            );
             if (!ok) return;
             try {
                 await supprimerActe(acte.id);
                 await chargerTout();
-            } catch (err) { alert("Erreur : " + err.message); }
+            } catch (err) { signalerErreur(err.message); }
         });
         ligne.appendChild(btnSuppr);
 
@@ -1339,35 +1466,45 @@
     // ---- Actions boîtes ----
 
     async function nouvelleBoiteUI() {
-        const nom = prompt("Nom de la nouvelle boîte :");
-        if (!nom || !nom.trim()) return;
+        const rep = await demanderFormulaire("Nouvelle boîte", [
+            { nom: "nom", label: "Nom de la boîte", requis: true }
+        ], "Créer");
+        if (!rep || !rep.nom) return;
+        const nom = rep.nom;
         try {
             await creerBoite(nom.trim());
             await chargerTout();
         } catch (err) {
-            alert("Erreur : " + err.message);
+            signalerErreur(err.message);
         }
     }
 
     async function renommerBoiteUI(boite) {
-        const nouveau = prompt("Renommer la boîte :", boite.nom);
-        if (!nouveau || !nouveau.trim() || nouveau.trim() === boite.nom) return;
+        const rep = await demanderFormulaire("Renommer la boîte", [
+            { nom: "nom", label: "Nom de la boîte", valeur: boite.nom, requis: true }
+        ], "Renommer");
+        if (!rep || !rep.nom || rep.nom === boite.nom) return;
+        const nouveau = rep.nom;
         try {
             await renommerBoite(boite.id, nouveau.trim());
             await chargerTout();
         } catch (err) {
-            alert("Erreur : " + err.message);
+            signalerErreur(err.message);
         }
     }
 
     async function supprimerBoiteUI(boite) {
-        const ok = confirm("Supprimer la boîte \"" + boite.nom + "\" ?\nLes arcs qu'elle contient reviendront dans \"Sans boîte\".");
+        const ok = await demanderConfirmation(
+            "Supprimer la boîte",
+            "« " + boite.nom + " » sera supprimée. Ses arcs ne sont pas supprimés : ils reviennent dans « Sans boîte ».",
+            "Supprimer"
+        );
         if (!ok) return;
         try {
             await supprimerBoite(boite.id);
             await chargerTout();
         } catch (err) {
-            alert("Erreur : " + err.message);
+            signalerErreur(err.message);
         }
     }
 
@@ -1385,28 +1522,29 @@
     document.getElementById("btn-nouvel-arc").addEventListener("click", nouvelArcUI);
 
     async function nouvelArcUI() {
-        const titre = prompt("Titre du nouvel arc :");
-        if (!titre || !titre.trim()) return;
-
-        const id = prompt(
-            "Identifiant technique (court, sans espaces) :",
-            "arc-" + Date.now().toString(36)
-        );
-        if (!id || !id.trim()) return;
-
-        const description = prompt("Description courte (apparaîtra sur l'accueil) :", "") || "";
+        const rep = await demanderFormulaire("Nouvel arc", [
+            { nom: "titre", label: "Titre", requis: true },
+            { nom: "id", label: "Identifiant technique", valeur: "arc-" + Date.now().toString(36), requis: true,
+              aide: "Court, sans espaces. Il sert dans les adresses et ne se change plus ensuite." },
+            { nom: "description", label: "Description courte", multiligne: true,
+              aide: "Une ou deux phrases, affichées sur l'accueil public." }
+        ], "Créer l'arc");
+        if (!rep || !rep.titre || !rep.id) return;
+        const titre = rep.titre;
+        const id = rep.id.replace(/\s+/g, "-");
+        const description = rep.description || "";
 
         try {
             await creerArc({
-                id: id.trim(),
-                titre: titre.trim(),
-                description: description.trim(),
+                id: id,
+                titre: titre,
+                description: description,
                 statut: "brouillon",
                 ordre: 0
             });
             await chargerTout();
         } catch (err) {
-            alert("Erreur : " + err.message);
+            signalerErreur(err.message);
         }
     }
     // ============================================================

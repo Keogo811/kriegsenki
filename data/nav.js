@@ -103,11 +103,23 @@
             border: 1px solid transparent; border-radius: 3px;
             transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
         }
-        #nav-public .nav-links a:hover { color: #b01828; border-color: rgba(176, 24, 40, 0.4); }
+        #nav-public .nav-links a:hover { color: #e05a6a; border-color: rgba(176, 24, 40, 0.4); }
         #nav-public .nav-links a.actif {
             color: #e0b0b8; border-color: rgba(176, 24, 40, 0.55);
             background: rgba(140, 26, 40, 0.12);
         }
+
+        /* Repère de focus visible uniquement au clavier */
+        :focus-visible { outline: 2px solid #e05a6a; outline-offset: 2px; }
+        input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }
+        #nav-search:focus-visible { border-color: #e05a6a; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+        }
+
+        /* Raccourci réservé à l'auteur connecté */
+        #nav-public .nav-links a.nav-auteur { color: #e0a8b0; border-color: rgba(176, 24, 40, 0.35); }
 
         body { padding-top: ${HAUTEUR}px !important; }
         .mirror-top { top: ${HAUTEUR}px !important; }
@@ -118,6 +130,7 @@
             #nav-public .nav-links a { padding: 6px 8px; font-size: 10px; letter-spacing: 1px; }
             #nav-public .nav-centre { padding: 0 10px; }
             #nav-search { padding: 5px 10px; font-size: 12px; }
+            #nav-public .nav-auteur-texte { display: none; }
         }
     `;
     document.head.appendChild(style);
@@ -226,4 +239,36 @@
             resultsDiv.classList.add('visible');
         }
     });
+
+    // ---- Raccourci pour l'auteur connecté (invisible pour les visiteurs) ----
+    // La session Supabase est gardée par le navigateur : si l'admin est connecté,
+    // on ajoute un lien vers l'éditeur de la page en cours.
+    (async function () {
+        try {
+            if (typeof sb === 'undefined') return;
+            const { data } = await sb.auth.getSession();
+            if (!data || !data.session) return;
+
+            const lien = document.createElement('a');
+            lien.className = 'nav-auteur';
+            lien.title = "Ouvrir dans l'éditeur (visible seulement par toi)";
+            const majLien = function () {
+                const id = window.location.hash.slice(1);
+                let texte = 'Écrire';
+                lien.href = 'dashboard.html';
+                if (path === 'acte.html' && id) {
+                    texte = 'Modifier';
+                    lien.href = 'editer-acte.html#' + id;
+                } else if (path === 'arc.html' && id) {
+                    texte = 'Modifier';
+                    lien.href = 'editer-arc.html#' + id;
+                }
+                lien.innerHTML = '<span aria-hidden="true">✎</span><span class="nav-auteur-texte"> ' + texte + '</span>';
+                lien.setAttribute('aria-label', texte + ' (éditeur)');
+            };
+            majLien();
+            window.addEventListener('hashchange', majLien);
+            linksDiv.appendChild(lien);
+        } catch (e) { /* pas de session : rien à afficher */ }
+    })();
 })();

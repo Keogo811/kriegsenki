@@ -3,6 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#1c1624">
+    <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Krieg Senki">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <title>Arc — Krieg Senki</title>
     <style>
         :root {
@@ -112,7 +120,7 @@
             transition: color 0.2s ease, border-color 0.2s ease;
         }
         .back-link:hover {
-            color: var(--red-bright);
+            color: #e05a6a;
             border-bottom-color: var(--red-bright);
         }
 
@@ -136,7 +144,7 @@
             margin-bottom: 24px;
         }
         .arc-meta .status.publie { color: var(--alice); }
-        .arc-meta .status.redaction { color: var(--mauve); }
+        .arc-meta .status.redaction { color: #a888a6; }
         .arc-meta .status.brouillon { color: var(--text-soft); }
 
         .divider {
@@ -178,7 +186,7 @@
             font-size: 12px;
             letter-spacing: 3px;
             text-transform: uppercase;
-            color: var(--mauve);
+            color: #a888a6;
             margin-bottom: 14px;
         }
 
@@ -238,7 +246,7 @@
             text-transform: uppercase;
         }
         .acte-statut.publie { color: var(--alice); }
-        .acte-statut.redaction { color: var(--mauve); }
+        .acte-statut.redaction { color: #a888a6; }
         .acte-statut.brouillon { color: var(--text-soft); }
 
 
@@ -269,7 +277,7 @@
             z-index: 100;
         }
         #backToTop.visible { opacity: 1; pointer-events: auto; }
-        #backToTop:hover { border-color: var(--red-bright); color: var(--red-bright); }
+        #backToTop:hover { border-color: var(--red-bright); color: #e05a6a; }
 
         @media (max-width: 800px) {
             body { font-size: 17px; line-height: 1.85; }
@@ -516,7 +524,7 @@
             .commentaire-form textarea { width: 100% !important; min-height: 100px; padding: 14px !important; background: #17131d !important; border: 1px solid #3a3245 !important; border-radius: 4px !important; color: #cdc2b8 !important; font-family: Georgia, serif !important; font-size: 15px; resize: vertical; box-sizing: border-box; display:block; }
             .commentaire-form textarea:focus { outline: none; border-color: #b01828 !important; }
             .commentaire-form button { margin-top: 10px; align-self: flex-start; padding: 10px 24px; background: #1c1624 !important; border: 1px solid #807f8c !important; border-radius: 4px; color: #c8bcb4 !important; font-family: Georgia, serif !important; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: 0.2s; }
-            .commentaire-form button:hover { border-color: #b01828 !important; color: #b01828 !important; }
+            .commentaire-form button:hover { border-color: #b01828 !important; color: #e05a6a !important; }
             .message-commentaire { display: none; padding: 10px 14px; border-radius: 4px; font-size: 14px; margin-top: 10px; font-family: Georgia, serif; }
             .message-commentaire.visible { display: block; }
             .message-commentaire.success { background: rgba(160,184,208,0.1); border-left: 3px solid #a0b8d0; color: #a0b8d0; }
@@ -525,7 +533,7 @@
             .commentaire-meta { font-size: 12px; color: #8a8088; margin-bottom: 8px; font-style: italic; }
             .commentaire-contenu { font-size: 16px; color: #cdc2b8; line-height: 1.6; white-space: pre-line; }
             .reponse-admin { margin-top: 14px; padding: 12px 16px; background: rgba(140,26,40,0.1); border-left: 2px solid #8c1a28; border-radius: 3px; }
-            .reponse-admin .label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #b01828; margin-bottom: 4px; display: block; }
+            .reponse-admin .label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #e05a6a; margin-bottom: 4px; display: block; }
             .reponse-admin .texte { font-size: 15px; color: #c8bcb4; white-space: pre-line; }
         </style>
         
@@ -911,7 +919,7 @@
         }
     });
     btn.addEventListener('click', function () {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
 </script>
 
