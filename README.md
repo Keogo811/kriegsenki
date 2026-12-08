@@ -32,7 +32,21 @@ Le site est entièrement gratuit, sans framework, sans build, et repose sur des 
 - **Rangement** dans des boîtes nommées
 - **Trois statuts** : publié, rédaction, brouillon — les brouillons sont invisibles en public
 - **Import** de fichiers `.txt` par script Python (découpage automatique des actes)
-- **Sauvegarde** locale de la base en JSON
+- **Sauvegarde et restauration** de toute la base en JSON (scripts Python)
+- **Modération** des commentaires des lecteurs
+
+### Outils d'écriture (privés)
+
+- **Reprendre l'écriture** — le dernier acte modifié en un clic, depuis le tableau de bord
+- **Sauvegarde automatique sur l'appareil** — si le réseau coupe ou l'onglet se ferme, le texte est proposé au retour
+- **Historique des versions** — une copie de l'acte est gardée avant chaque enregistrement ; restauration en un clic
+- **Corbeille** — les actes supprimés (même avec leur arc) restent récupérables
+- **Compteur de mots** — par acte, par arc, au total, et mots écrits par jour sur 30 jours
+- **Mode concentration** — plein écran, seulement le texte (Échap pour sortir)
+- **Carnet** — idées rapides, notes d'auteur sur un arc ou un acte, à cocher une fois traitées
+- **Bible de l'univers** — fiches personnages, lieux, groupes, objets, termes ; liées aux arcs ; consultables depuis l'éditeur ; liste des actes qui les mentionnent
+- **Recherche** dans tout le texte, brouillons compris
+- **Export** d'un arc en EPUB (liseuse), PDF (impression) ou `.txt` (ré-importable)
 
 ---
 
@@ -89,15 +103,27 @@ kriegsenki/
 ├── admin.html # Connexion admin
 ├── dashboard.html # Tableau de bord admin
 ├── editer-arc.html # Édition d'un arc
-├── editer-acte.html # Édition d'un acte (éditeur Quill)
+├── editer-acte.html # Édition d'un acte (éditeur Quill, historique, bible, concentration)
+├── moderation.html # Modération des commentaires
+├── carnet.html # Carnet de notes privé
+├── bible.html # Bible de l'univers (liste des fiches)
+├── editer-fiche.html # Édition d'une fiche de la bible
+├── recherche.html # Recherche dans tout le texte
+├── corbeille.html # Actes supprimés, restaurables
+├── exporter.html # Export EPUB / PDF / .txt
 │
 ├── data/
 │ ├── config.js # URL et clé publique Supabase
 │ ├── api.js # Fonctions d'accès aux données
-│ └── nav.js # Menu de navigation global
+│ ├── nav.js # Menu de navigation public
+│ ├── admin.js # Outils communs des pages admin
+│ └── admin.css # Styles communs des pages admin
+│
+├── supabase/ # Historique SQL (tables, règles RLS, déclencheurs)
 │
 ├── importer.py # Import de .txt vers Supabase
-├── sauvegarde.py # Export de la base en JSON
+├── sauvegarde.py # Export de toute la base en JSON
+├── restaurer.py # Réinjecte une sauvegarde JSON
 ├── analyser.py # Outil de diagnostic d'import
 └── README.md
 
